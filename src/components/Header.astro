@@ -1,0 +1,32 @@
+---
+import MobileMenu from './MobileMenu.astro';
+import HeaderSearch from './HeaderSearch.astro';
+---
+<header class="site-header">
+  <div class="header-inner page-shell">
+    <div class="header-left"><MobileMenu /><nav class="fallback-nav" aria-label="Основная навигация"><a href="/#collection">Украшения</a><a href="/about/">О Таль</a></nav></div>
+    <a class="wordmark" href="/" aria-label="Таль — главная">ТАЛЬ</a>
+    <div class="header-tools">
+      <HeaderSearch />
+      <button class="tool-button account-button" type="button" disabled aria-label="Личный кабинет недоступен" title="Личный кабинет недоступен"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5" /><path d="M4.5 21v-2.5a7.5 7.5 0 0 1 15 0V21" /></svg></button>
+      <button class="tool-button bag-button" type="button" disabled aria-label="Корзина недоступна" title="Корзина недоступна"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z" /><path d="M8 9V6a4 4 0 0 1 8 0v3" /></svg><span>0</span></button>
+    </div>
+  </div>
+</header>
+<style>
+  .site-header { position: sticky; top: 0; z-index: 30; height: var(--header-height); background: var(--color-paper); border-bottom: 1px solid var(--color-line); color: #1a1e1b; }
+  .header-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 100%; }
+  .header-left { display: flex; align-items: center; min-width: 0; height: 100%; }
+  .wordmark { display: flex; align-items: center; justify-content: center; width: 6.25rem; height: 3.125rem; text-decoration: none; font-size: 2rem; font-weight: 500; letter-spacing: -0.06em; line-height: 1; }
+  .header-tools { display: flex; justify-self: end; align-items: center; height: 100%; margin-right: -0.75rem; }
+  .tool-button { display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 100%; padding: 0; border: 0; background: none; }
+  .tool-button svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.2; }
+  .tool-button:disabled { color: inherit; opacity: 1; }
+  .bag-button { gap: 0.25rem; width: 2rem; }
+  .bag-button span { font-size: 0.625rem; }
+  .fallback-nav { display: flex; gap: 1rem; font-size: 0.75rem; }
+  .fallback-nav a { text-decoration: none; }
+  .header-left:has(mobile-menu:defined) .fallback-nav { display: none; }
+  @media (min-width: 1025px) { .wordmark { width: 5.625rem; height: 4.375rem; } .tool-button { width: 3rem; } .bag-button { width: 2rem; } }
+  @media (max-width: 450px) { .header-inner { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .header-tools { margin-right: -0.5rem; } .tool-button { width: 2rem; } .bag-button { width: 1.75rem; } .fallback-nav { flex-direction: column; gap: 0.2rem; } }
+</style>

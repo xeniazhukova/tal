@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../config/site';
+const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
+const firstProduct = products[0];
+const detailsLink = firstProduct ? `/products/${firstProduct.data.slug}/#details` : '/#collection';
+---
+<footer class="site-footer">
+  <div class="shopping-info page-shell">
+    <div class="info-item"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 6 15v18l18 10 18-10V15L24 5ZM6 15l18 10 18-10M24 25v18" /></svg><h2>Украшения Таль</h2><p>Найти свою любимую деталь.</p></div>
+    <div class="info-item"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m7 32 25-25 9 9-25 25-9-9ZM13 26l4 4M19 20l4 4M25 14l4 4" /></svg><h2>Размеры</h2><p>Варианты на странице украшения.</p></div>
+    <div class="info-item"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 4 5 14 15 6-15 5-5 15-6-15-14-5 14-6 6-14Z" /></svg><h2>Забота о деталях</h2><p>Рекомендации по уходу к каждому изделию.</p></div>
+    <div class="info-item"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 40S6 29 6 16a9 9 0 0 1 18-2 9 9 0 0 1 18 2c0 13-18 24-18 24Z" /></svg><h2>Ближе к себе</h2><p>Познакомиться с брендом Таль.</p></div>
+  </div>
+  <div class="footer-content page-shell">
+    <section class="newsletter" aria-labelledby="newsletter-title"><h2 id="newsletter-title">Присоединяйтесь к Таль</h2><div class="newsletter-field"><label class="sr-only" for="newsletter-email">Email</label><input id="newsletter-email" type="email" placeholder="Email" disabled aria-describedby="newsletter-note" /><button type="button" disabled aria-label="Подписка на новости недоступна"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6" /></svg></button></div><p id="newsletter-note">Подписка на новости пока недоступна.</p></section>
+    <div class="footer-columns">
+      <div class="footer-column"><h2>Каталог</h2><nav aria-label="Каталог"><a href="/#collection">Все украшения</a><a href="/?q=Кольцо#collection">Кольца</a><a href="/?q=Серьги#collection">Серьги</a><a href="/?q=Браслет#collection">Браслеты</a><a href="/?q=Подвеска#collection">Подвески</a></nav></div>
+      <div class="footer-column"><h2>О Таль</h2><nav aria-label="О бренде"><a href="/about/">О нас</a><a href="/about/#story-title">Наше настроение</a></nav></div>
+      <div class="footer-column">{site.orderContact && <><h2>На связи</h2><a href={site.orderContact}>Написать Таль</a></>}</div>
+      <div class="footer-column"><h2>Информация</h2><nav aria-label="Информация об украшениях"><a href={detailsLink}>Материалы и уход</a><a href="/#collection">Выбрать украшение</a></nav></div>
+    </div>
+  </div>
+  <div class="sub-footer page-shell"><span>Таль · украшения</span><span>© {new Date().getFullYear()} Таль</span></div>
+</footer>
+<style>
+  .site-footer { margin-top: 1.25rem; font-size: 0.75rem; line-height: 1.5; }
+  .shopping-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.875rem 1.25rem; padding-block: 2.5rem; border-top: 1px solid var(--color-line); }
+  .info-item { text-align: center; }
+  .info-item svg { width: 3rem; height: 3rem; margin: 0 auto 1.25rem; fill: none; stroke: currentColor; stroke-width: 1; }
+  .info-item h2 { font-size: 1rem; font-weight: 400; text-transform: uppercase; margin-bottom: 0.625rem; line-height: 1.25; }
+  .info-item p { font-size: 0.875rem; }
+  .footer-content { padding-top: 0.5rem; padding-bottom: 1rem; }
+  .newsletter { padding-block: 1.25rem; text-align: center; }
+  .newsletter h2 { font-size: 0.875rem; text-transform: uppercase; margin-bottom: 0.625rem; }
+  .newsletter-field { display: flex; width: min(100%, 25rem); height: 2.75rem; margin: 0 auto; border-bottom: 1px solid var(--color-ink); }
+  .newsletter-field input { width: 100%; min-width: 0; border: 0; padding: 0; border-radius: 0; background: none; font-size: 0.875rem; opacity: 1; color: var(--color-muted); }
+  .newsletter-field button { display: grid; place-items: center; width: 2.75rem; border: 0; padding: 0; background: transparent; color: inherit; }
+  .newsletter-field svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1; }
+  .newsletter p { max-width: 35rem; margin: 1rem auto 0; color: var(--color-muted); font-size: 0.75rem; }
+  .footer-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.875rem 1.25rem; padding-block: 1.25rem; }
+  .footer-column h2 { font-size: 0.875rem; font-weight: 400; color: var(--color-muted); margin-bottom: 0.625rem; text-transform: uppercase; }
+  nav { display: grid; gap: 0.375rem; }
+  .footer-column a { width: fit-content; text-decoration: none; }
+  .footer-column a:hover { opacity: 0.6; }
+  .sub-footer { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--color-line); font-size: 0.75rem; }
+  @media (min-width: 750px) { .shopping-info { grid-template-columns: repeat(4, minmax(0, 1fr)); } .footer-columns { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 0; } .footer-column { padding-right: 0.625rem; } .footer-content { padding-top: 0.625rem; } .site-footer { font-size: 0.8125rem; } }
+  @media (min-width: 1025px) { .site-footer { font-size: 0.875rem; } .info-item h2 { font-size: 1.125rem; } .info-item p { font-size: 1rem; } }
+</style>

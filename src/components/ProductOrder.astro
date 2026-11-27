@@ -1,0 +1,43 @@
+---
+import type { Product } from '../lib/catalog';
+import { isAvailable } from '../lib/catalog';
+import { site } from '../config/site';
+interface Props { product: Product; }
+const { product } = Astro.props;
+const available = isAvailable(product);
+const selected = product.variants.find((variant) => variant.available);
+---
+
+<div class="product-order">
+  {product.variants.length > 1 ? <fieldset>
+    <legend>Размер</legend>
+    <div class="sizes">{product.variants.map((variant) => <label>
+      <input type="radio" name={`variant-${product.id}`} value={variant.id} checked={variant.id === selected?.id} disabled={!variant.available} />
+      <span>{variant.label}</span>
+      {!variant.available && <span class="sr-only"> — нет в наличии</span>}
+    </label>)}</div>
+  </fieldset> : <p class="single-size">{product.variants[0]!.label}</p>}
+  <p class="availability">{available ? 'Есть в наличии' : 'Сейчас нет в наличии'}</p>
+  {available && site.orderContact ? <a class="order-button" href={site.orderContact}>Заказать</a> : <button class="order-button" type="button" disabled>{available ? 'Заказать' : 'Нет в наличии'}</button>}
+  {available && !site.orderContact && <p class="order-note">Приём заказов пока не открыт.</p>}
+  {available && site.orderContact && <p class="order-note">Напишите нам название украшения и выбранный размер.</p>}
+</div>
+
+<style>
+  .product-order { display: block; }
+  legend { width: 100%; display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: 0.75rem; }
+  .sizes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  label { position: relative; }
+  input { position: absolute; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  label > span:not(.sr-only) { display: flex; align-items: center; justify-content: center; min-width: 3.25rem; min-height: 3rem; padding: 0.5rem 0.75rem; border: 1px solid var(--color-line); font-size: 0.875rem; }
+  input:checked + span { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-paper); }
+  input:focus-visible + span { outline: 2px solid var(--color-ink); outline-offset: 4px; }
+  input:disabled { cursor: not-allowed; }
+  input:disabled + span { color: var(--color-muted); text-decoration: line-through; background: #f0f0ec; }
+  .single-size { font-size: 0.875rem; }
+  .availability { margin-block: 1rem 1.5rem; font-size: 0.875rem; color: var(--color-muted); }
+  .order-button { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 3.5rem; padding: 0.9rem 1rem; border: 1px solid var(--color-ink); background: var(--color-ink); color: var(--color-paper); text-decoration: none; font-size: 0.875rem; }
+  .order-button:disabled { background: transparent; color: var(--color-muted); border-color: var(--color-line); }
+  a.order-button:hover { background: #474b41; }
+  .order-note { margin-top: 0.75rem; color: var(--color-muted); font-size: 0.875rem; }
+</style>

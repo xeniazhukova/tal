@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Страница не найдена" noindex>
+  <section class="not-found page-shell"><p class="eyebrow">404 / СТРАНИЦА НЕ НАЙДЕНА</p><h1>Кажется, здесь<br />ничего нет.</h1><p>Но твоё украшение может быть совсем рядом.</p><a class="text-link" href="/#collection">Посмотреть украшения</a></section>
+</BaseLayout>
+<style>
+  .not-found { padding-block: clamp(4rem, 10vw, 10rem); }
+  h1 { margin-block: 2rem; font-size: clamp(2.5rem, 6vw, 6rem); line-height: 1.1; letter-spacing: -0.06em; }
+  .not-found > p:not(.eyebrow) { color: var(--color-muted); margin-bottom: 2rem; }
+</style>

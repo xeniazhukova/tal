@@ -1,0 +1,46 @@
+<header-search>
+  <details>
+    <summary aria-label="Открыть поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></summary>
+    <div class="search-panel">
+      <form action="/#collection" method="get" role="search"><label class="sr-only" for="header-search">Поиск украшений</label><input id="header-search" type="search" name="q" placeholder="Поиск…" autocomplete="off" /><button aria-label="Найти украшения"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></button></form>
+      <button type="button" class="search-close" aria-label="Закрыть поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button>
+    </div>
+  </details>
+</header-search>
+<script>
+  class HeaderSearch extends HTMLElement {
+    connectedCallback() {
+      const details = this.querySelector('details');
+      const form = this.querySelector('form');
+      const input = this.querySelector('input');
+      if (!details || !form || !input) return;
+      input.value = new URLSearchParams(location.search).get('q') ?? '';
+      const close = () => { details.open = false; this.querySelector('summary')?.focus(); };
+      details.addEventListener('toggle', () => { if (details.open) input.focus(); });
+      this.querySelector('.search-close')?.addEventListener('click', close);
+      this.addEventListener('keydown', (event) => { if (event.key === 'Escape' && details.open) { event.preventDefault(); close(); } });
+      document.addEventListener('click', (event) => { if (event.target instanceof Node && !this.contains(event.target)) details.open = false; });
+      form.addEventListener('submit', (event) => {
+        const collection = document.querySelector('catalog-collection:defined');
+        if (!collection) return;
+        event.preventDefault();
+        collection.dispatchEvent(new CustomEvent('catalog-search', { detail: input.value }));
+        close();
+        collection.scrollIntoView({ block: 'start' });
+      });
+    }
+  }
+  if (!customElements.get('header-search')) customElements.define('header-search', HeaderSearch);
+</script>
+<style>
+  header-search, details { display: block; height: 100%; }
+  summary { display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 100%; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.2; }
+  .search-panel { position: absolute; top: 100%; left: 0; width: 100%; display: flex; align-items: center; gap: 1rem; min-height: 5rem; padding: 1rem var(--page-gutter); border-block: 1px solid var(--color-line); background: var(--color-paper); }
+  form { display: flex; align-items: center; flex: 1; }
+  input { width: 100%; min-width: 0; height: 2.75rem; padding: 0; border: 0; background: transparent; color: var(--color-ink); border-radius: 0; }
+  button { flex-shrink: 0; width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; }
+  @media (min-width: 1025px) { summary { width: 3rem; } }
+  @media (max-width: 450px) { summary { width: 2rem; } }
+</style>

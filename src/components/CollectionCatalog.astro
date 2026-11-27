@@ -1,0 +1,181 @@
+---
+import type { Product } from '../lib/catalog';
+import ProductCard from './ProductCard.astro';
+interface Props { products: Product[]; }
+const { products } = Astro.props;
+const maxPrice = Math.ceil(Math.max(...products.map((product) => product.price)) / 100);
+---
+
+<catalog-collection id="collection" class="page-shell" data-products={JSON.stringify(products)} aria-labelledby="collection-title">
+  <h2 id="collection-title" class="sr-only">Все украшения</h2>
+  <div class="collection-toolbar">
+    <span class="product-count" data-count role="status" aria-live="polite">Украшений: {products.length}</span>
+    <button class="mobile-filter-button" type="button" data-open-filters data-controls aria-haspopup="dialog" aria-controls="collection-filters" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 5h18M1 15h18" /><circle cx="6" cy="5" r="2" /><circle cx="14" cy="15" r="2" /></svg>Фильтры и сортировка</button>
+    <div class="desktop-controls" data-desktop-controls data-controls>
+      <form class="filter-form" data-filter-form>
+        <div class="filter-groups">
+          <details class="filter-dropdown"><summary>Наличие<svg viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" /></svg></summary><fieldset class="filter-options"><legend class="sr-only">Наличие</legend><label><input type="checkbox" name="availability" value="in" />В наличии</label><label><input type="checkbox" name="availability" value="out" />Нет в наличии</label></fieldset></details>
+          <details class="filter-dropdown"><summary>Цена<svg viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" /></svg></summary><div class="filter-options price-range"><label>От, ₽<input type="number" name="min" min="0" step="0.01" inputmode="decimal" placeholder="0" /></label><label>До, ₽<input type="number" name="max" min="0" step="0.01" inputmode="decimal" placeholder={String(maxPrice)} /></label></div></details>
+        </div>
+        <label class="sort-field">Сортировать:<span class="sort-select"><select name="sort" aria-label="Сортировка украшений"><option value="featured">Рекомендуемые</option><option value="name-asc">Название, А–Я</option><option value="name-desc">Название, Я–А</option><option value="price-asc">Цена по возрастанию</option><option value="price-desc">Цена по убыванию</option></select><svg viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" /></svg></span></label>
+        <div class="drawer-footer"><button type="reset" class="reset-button">Очистить всё</button><button type="submit" class="solid-button">Применить</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="active-filters" data-active hidden><span data-query-label></span><button type="button" data-clear>Очистить всё</button></div>
+  <div class="product-grid" data-product-grid>{products.map((product) => <ProductCard product={product} />)}</div>
+  <p class="empty-results" data-empty hidden>Ничего не найдено. Попробуйте изменить поиск или фильтры.</p>
+  <dialog id="collection-filters" aria-labelledby="filter-title"><div class="drawer-heading"><h3 id="filter-title">Фильтры и сортировка</h3><button class="close-filters" type="button" data-close-filters aria-label="Закрыть фильтры" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button></div><div data-drawer-controls></div></dialog>
+</catalog-collection>
+
+<script>
+  import type { Product } from '../lib/catalog';
+  import { filterCollection } from '../lib/collection';
+
+  class CatalogCollection extends HTMLElement {
+    connectedCallback() {
+      const products: Product[] = JSON.parse(this.dataset.products ?? '[]');
+      const grid = this.querySelector<HTMLElement>('[data-product-grid]');
+      const form = this.querySelector<HTMLFormElement>('[data-filter-form]');
+      const dialog = this.querySelector('dialog');
+      const desktop = this.querySelector('[data-desktop-controls]');
+      const drawer = this.querySelector('[data-drawer-controls]');
+      if (!grid || !form || !dialog || !desktop || !drawer) return;
+      const cards = new Map(Array.from(grid.querySelectorAll<HTMLElement>('[data-product-id]')).map((card) => [card.dataset.productId, card]));
+      const minInput = form.querySelector<HTMLInputElement>('[name="min"]')!;
+      const maxInput = form.querySelector<HTMLInputElement>('[name="max"]')!;
+      const sortInput = form.querySelector<HTMLSelectElement>('[name="sort"]')!;
+      const availability = Array.from(form.querySelectorAll<HTMLInputElement>('[name="availability"]'));
+      const params = new URLSearchParams(location.search);
+      let query = params.get('q') ?? '';
+      for (const [input, name] of [[minInput, 'min'], [maxInput, 'max']] as const) {
+        const value = params.get(name);
+        const number = value === null ? NaN : Number(value);
+        input.value = Number.isFinite(number) && number >= 0 && Number.isSafeInteger(Math.round(number * 100)) ? String(number) : '';
+      }
+      if (minInput.value && maxInput.value && minInput.valueAsNumber > maxInput.valueAsNumber) { minInput.value = ''; maxInput.value = ''; }
+      if (Array.from(sortInput.options).some((option) => option.value === params.get('sort'))) sortInput.value = params.get('sort')!;
+      availability.forEach((input) => { input.checked = params.getAll('availability').includes(input.value); });
+      const rememberFilters = () => ({ min: minInput.value, max: maxInput.value, sort: sortInput.value, availability: availability.map((input) => input.checked) });
+      let appliedFilters = rememberFilters();
+      const cents = (input: HTMLInputElement) => Number.isFinite(input.valueAsNumber) ? Math.round(input.valueAsNumber * 100) : null;
+      const update = () => {
+        maxInput.setCustomValidity('');
+        const min = cents(minInput);
+        const max = cents(maxInput);
+        if (min !== null && max !== null && min > max) maxInput.setCustomValidity('Цена «До» должна быть не меньше цены «От».');
+        if (!form.reportValidity()) return false;
+        const selectedAvailability = availability.filter((input) => input.checked).map((input) => input.value);
+        const visible = filterCollection(products, { query, availability: selectedAvailability, minPrice: min, maxPrice: max, sort: sortInput.value });
+        const visibleIds = new Set(visible.map((product) => product.id));
+        cards.forEach((card, id) => { card.hidden = !id || !visibleIds.has(id); });
+        visible.forEach((product) => { const card = cards.get(product.id); if (card) grid.append(card); });
+        const count = this.querySelector('[data-count]');
+        if (count) count.textContent = `Украшений: ${visible.length}`;
+        this.querySelector<HTMLElement>('[data-empty]')!.hidden = visible.length > 0;
+        const active = Boolean(query || selectedAvailability.length || min !== null || max !== null);
+        this.querySelector<HTMLElement>('[data-active]')!.hidden = !active;
+        this.querySelector('[data-query-label]')!.textContent = query ? `Поиск: ${query}` : '';
+        const url = new URL(location.href);
+        for (const key of ['q', 'availability', 'min', 'max', 'sort']) url.searchParams.delete(key);
+        if (query) url.searchParams.set('q', query);
+        selectedAvailability.forEach((value) => url.searchParams.append('availability', value));
+        if (min !== null) url.searchParams.set('min', minInput.value);
+        if (max !== null) url.searchParams.set('max', maxInput.value);
+        if (sortInput.value !== 'featured') url.searchParams.set('sort', sortInput.value);
+        history.replaceState(null, '', url);
+        const headerInput = document.querySelector<HTMLInputElement>('header-search input');
+        if (headerInput) headerInput.value = query;
+        appliedFilters = rememberFilters();
+        return true;
+      };
+      const trigger = this.querySelector<HTMLButtonElement>('[data-open-filters]')!;
+      trigger.addEventListener('click', () => {
+        if (dialog.open) return;
+        drawer.append(form);
+        form.querySelectorAll('details').forEach((details) => { details.open = true; });
+        dialog.showModal();
+        trigger.setAttribute('aria-expanded', 'true');
+      });
+      dialog.addEventListener('close', () => {
+        minInput.value = appliedFilters.min;
+        maxInput.value = appliedFilters.max;
+        maxInput.setCustomValidity('');
+        sortInput.value = appliedFilters.sort;
+        availability.forEach((input, index) => { input.checked = appliedFilters.availability[index] ?? false; });
+        desktop.append(form);
+        form.querySelectorAll('details').forEach((details) => { details.open = false; });
+        trigger.setAttribute('aria-expanded', 'false');
+      });
+      this.querySelector('[data-close-filters]')?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (event) => {
+        const bounds = dialog.getBoundingClientRect();
+        if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
+      });
+      form.addEventListener('change', () => { if (!dialog.open) update(); });
+      form.addEventListener('input', () => maxInput.setCustomValidity(''));
+      form.addEventListener('submit', (event) => { event.preventDefault(); if (update()) dialog.close(); });
+      form.addEventListener('reset', () => { query = ''; queueMicrotask(update); });
+      this.querySelector('[data-clear]')?.addEventListener('click', () => form.reset());
+      this.addEventListener('catalog-search', (event) => { query = String((event as CustomEvent).detail).trim(); update(); });
+      document.addEventListener('click', (event) => { if (event.target instanceof Node && !form.contains(event.target) && !dialog.open) form.querySelectorAll('details').forEach((details) => { details.open = false; }); });
+      form.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !dialog.open) { const details = (event.target as HTMLElement).closest('details'); if (details) { details.open = false; details.querySelector('summary')?.focus(); } } });
+      update();
+    }
+  }
+  if (!customElements.get('catalog-collection')) customElements.define('catalog-collection', CatalogCollection);
+</script>
+
+<style>
+  catalog-collection { display: block; padding-top: 0.5rem; padding-bottom: 1rem; }
+  .collection-toolbar { position: relative; display: flex; align-items: center; justify-content: space-between; padding-top: 0.625rem; margin-bottom: 1.25rem; min-height: 2.75rem; font-size: 0.75rem; }
+  .product-count { white-space: nowrap; }
+  .desktop-controls { flex: 1; }
+  .filter-form, .filter-groups, .sort-field, .sort-select { display: flex; align-items: center; }
+  .filter-form { justify-content: space-between; gap: 1rem; }
+  .filter-groups { gap: 1.5rem; }
+  .filter-dropdown { position: relative; }
+  summary { display: flex; align-items: center; gap: 0.625rem; min-height: 2.25rem; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary svg, .sort-select svg { width: 0.625rem; height: 0.5rem; fill: none; stroke: currentColor; stroke-width: 1; }
+  .filter-options { position: absolute; top: 100%; left: 0; z-index: 10; min-width: 17rem; padding: 1.25rem; border: 1px solid var(--color-line); background: var(--color-paper); }
+  .filter-options > label { display: flex; align-items: center; gap: 0.625rem; padding-block: 0.5rem; font-size: 0.875rem; }
+  input[type='checkbox'] { width: 1rem; height: 1rem; margin: 0; accent-color: #000; }
+  .price-range { display: flex; gap: 1rem; }
+  .price-range > label { display: grid; width: 6.5rem; gap: 0.5rem; }
+  input[type='number'] { width: 100%; min-height: 2.75rem; border: 1px solid var(--color-line); border-radius: 0; padding: 0.5rem; background: transparent; color: var(--color-ink); font-size: 0.875rem; }
+  .sort-field { gap: 0.75rem; }
+  .sort-select { position: relative; }
+  .sort-select svg { position: absolute; right: 0; pointer-events: none; }
+  select { width: 100%; max-width: 13rem; min-height: 2.75rem; padding: 0 1.5rem 0 0; border: 0; appearance: none; border-radius: 0; background: transparent; color: inherit; font-size: inherit; cursor: pointer; }
+  .mobile-filter-button { display: flex; align-items: center; gap: 0.5rem; padding: 0; border: 0; background: none; min-height: 2.75rem; }
+  .mobile-filter-button svg { width: 1.25rem; height: 1.25rem; fill: var(--color-paper); stroke: currentColor; stroke-width: 1; }
+  .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--grid-gap); row-gap: 1.875rem; }
+  .empty-results { padding: 5rem 1rem; text-align: center; }
+  .active-filters { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; font-size: 0.875rem; }
+  .active-filters button, .reset-button { padding: 0; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 0.25em; font-size: 0.875rem; }
+  .drawer-footer { display: none; }
+  dialog { position: fixed; inset: 0 0 0 auto; width: 100%; height: 100dvh; max-width: 100%; max-height: 100%; margin: 0; padding: 0 1rem; border: 0; background: var(--color-paper); color: var(--color-ink); }
+  dialog::backdrop { background: rgb(0 0 0 / 60%); }
+  .drawer-heading { display: flex; align-items: center; justify-content: space-between; min-height: 3.75rem; border-bottom: 1px solid var(--color-line); }
+  .drawer-heading h3 { font-size: 0.9375rem; }
+  .close-filters { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0.875rem; border: 0; background: none; }
+  .close-filters svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1; }
+  dialog .filter-form, dialog .filter-groups { display: block; }
+  dialog .filter-options { position: static; min-width: 0; padding: 0 0 1rem; border: 0; }
+  dialog .filter-dropdown { border-bottom: 1px solid var(--color-line); padding-block: 0.75rem; }
+  dialog summary { justify-content: space-between; font-size: 0.875rem; }
+  dialog .sort-field { display: grid; gap: 0.5rem; padding-block: 1.5rem; font-size: 0.875rem; }
+  dialog .sort-select select { max-width: none; }
+  dialog .drawer-footer { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
+  catalog-collection:not(:defined) [data-controls] { visibility: hidden; }
+  @media (max-width: 749px) { .desktop-controls { display: none; } }
+  @media (min-width: 750px) {
+    catalog-collection { padding-top: 0.625rem; padding-bottom: 1.25rem; }
+    .collection-toolbar { margin-bottom: 2.5rem; font-size: 0.875rem; }
+    .mobile-filter-button { display: none; }
+    .product-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 0; }
+    dialog { width: 40vw; min-width: 22rem; padding-inline: 1.875rem; }
+  }
+</style>

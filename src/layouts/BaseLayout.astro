@@ -1,0 +1,52 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../config/site';
+import { productImage } from '../lib/images';
+import '../styles/global.css';
+
+interface Props { title?: string; description?: string; image?: ImageMetadata; noindex?: boolean; }
+const { title, description = site.description, image = productImage('ring.png'), noindex = false } = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — украшения, близкие тебе`;
+const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const socialImage = await getImage({ src: image, width: 1200, format: 'jpg' });
+const socialUrl = Astro.site ? new URL(socialImage.src, Astro.site) : undefined;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fbf9f6" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {(site.demo || noindex) && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {socialUrl && <meta property="og:image" content={socialUrl} />}
+    {socialUrl && <meta property="og:image:alt" content={description} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {Astro.site && <link rel="sitemap" type="application/xml" href="/sitemap.xml" />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <Header />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
+    {site.demo && <aside class="preview-note" aria-label="Демонстрационное наполнение">Предпросмотр · каталог, изображения и тексты — примеры</aside>}
+  </body>
+</html>
+
+<style>
+  .preview-note { padding: 0.75rem var(--page-gutter); text-align: center; font-size: 0.75rem; line-height: 1.5; color: var(--color-muted); }
+  main:focus { outline: none; }
+</style>
