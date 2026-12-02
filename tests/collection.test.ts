@@ -14,6 +14,21 @@ test('search matches category and name regardless of case and word order', () =>
   assert.deepEqual(filterCollection(products, { ...defaults, query: 'несуществующее-украшение-123' }), []);
 });
 
+test('earring category search includes a single earring and a clip', () => {
+  const mono = { ...products[0]!, id: 'mono', category: 'Моносерьга', name: 'Изогнутая моносерьга', description: 'Для левого уха.', materials: 'Серебристый цвет.' };
+  const clip = { ...mono, id: 'clip', category: 'Клипса', name: 'Клипса с веточками' };
+  const result = filterCollection([mono, clip], { ...defaults, query: 'Серьги' });
+  assert.deepEqual(result.map((product) => product.id), ['clip', 'mono']);
+});
+
+test('search distinguishes colors of products with the same descriptive name', () => {
+  const base = { ...products[0]!, category: 'Серьги', name: 'Серьги-кольца', description: 'Округлый силуэт.', materials: 'Состав уточняется.' };
+  const green = { ...base, id: 'green', color: 'Зелёный' };
+  const wine = { ...base, id: 'wine', color: 'Винный' };
+  assert.deepEqual(filterCollection([green, wine], { ...defaults, query: 'СЕРЬГИ зеленый' }).map((product) => product.id), ['green']);
+  assert.deepEqual(filterCollection([green, wine], { ...defaults, query: 'винный' }).map((product) => product.id), ['wine']);
+});
+
 test('availability and inclusive kopeck price boundaries compose with sorting', () => {
   const price = products[0]!.price;
   const result = filterCollection(products, { ...defaults, availability: ['in'], minPrice: price, maxPrice: price });

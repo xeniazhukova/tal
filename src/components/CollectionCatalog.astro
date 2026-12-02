@@ -9,8 +9,8 @@ const maxPrice = Math.ceil(Math.max(...products.map((product) => product.price))
 <catalog-collection id="collection" class="page-shell" data-products={JSON.stringify(products)} aria-labelledby="collection-title">
   <h2 id="collection-title" class="sr-only">Все украшения</h2>
   <div class="collection-toolbar">
-    <span class="product-count" data-count role="status" aria-live="polite">Украшений: {products.length}</span>
-    <button class="mobile-filter-button" type="button" data-open-filters data-controls aria-haspopup="dialog" aria-controls="collection-filters" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 5h18M1 15h18" /><circle cx="6" cy="5" r="2" /><circle cx="14" cy="15" r="2" /></svg>Фильтры и сортировка</button>
+    <span class="product-count sr-only" data-count role="status" aria-live="polite">Украшений: {products.length}</span>
+    <button class="filter-button" type="button" data-open-filters data-controls aria-haspopup="dialog" aria-controls="collection-filters" aria-expanded="false">Фильтровать <span aria-hidden="true">+</span></button>
     <div class="desktop-controls" data-desktop-controls data-controls>
       <form class="filter-form" data-filter-form>
         <div class="filter-groups">
@@ -23,7 +23,7 @@ const maxPrice = Math.ceil(Math.max(...products.map((product) => product.price))
     </div>
   </div>
   <div class="active-filters" data-active hidden><span data-query-label></span><button type="button" data-clear>Очистить всё</button></div>
-  <div class="product-grid" data-product-grid>{products.map((product) => <ProductCard product={product} />)}</div>
+  <div class="product-grid" data-product-grid>{products.map((product, index) => <ProductCard product={product} priority={index === 0} />)}</div>
   <p class="empty-results" data-empty hidden>Ничего не найдено. Попробуйте изменить поиск или фильтры.</p>
   <dialog id="collection-filters" aria-labelledby="filter-title"><div class="drawer-heading"><h3 id="filter-title">Фильтры и сортировка</h3><button class="close-filters" type="button" data-close-filters aria-label="Закрыть фильтры" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button></div><div data-drawer-controls></div></dialog>
 </catalog-collection>
@@ -127,55 +127,42 @@ const maxPrice = Math.ceil(Math.max(...products.map((product) => product.price))
 </script>
 
 <style>
-  catalog-collection { display: block; padding-top: 0.5rem; padding-bottom: 1rem; }
-  .collection-toolbar { position: relative; display: flex; align-items: center; justify-content: space-between; padding-top: 0.625rem; margin-bottom: 1.25rem; min-height: 2.75rem; font-size: 0.75rem; }
-  .product-count { white-space: nowrap; }
-  .desktop-controls { flex: 1; }
-  .filter-form, .filter-groups, .sort-field, .sort-select { display: flex; align-items: center; }
-  .filter-form { justify-content: space-between; gap: 1rem; }
-  .filter-groups { gap: 1.5rem; }
-  .filter-dropdown { position: relative; }
-  summary { display: flex; align-items: center; gap: 0.625rem; min-height: 2.25rem; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary svg, .sort-select svg { width: 0.625rem; height: 0.5rem; fill: none; stroke: currentColor; stroke-width: 1; }
-  .filter-options { position: absolute; top: 100%; left: 0; z-index: 10; min-width: 17rem; padding: 1.25rem; border: 1px solid var(--color-line); background: var(--color-paper); }
-  .filter-options > label { display: flex; align-items: center; gap: 0.625rem; padding-block: 0.5rem; font-size: 0.875rem; }
-  input[type='checkbox'] { width: 1rem; height: 1rem; margin: 0; accent-color: #000; }
-  .price-range { display: flex; gap: 1rem; }
-  .price-range > label { display: grid; width: 6.5rem; gap: 0.5rem; }
-  input[type='number'] { width: 100%; min-height: 2.75rem; border: 1px solid var(--color-line); border-radius: 0; padding: 0.5rem; background: transparent; color: var(--color-ink); font-size: 0.875rem; }
-  .sort-field { gap: 0.75rem; }
-  .sort-select { position: relative; }
-  .sort-select svg { position: absolute; right: 0; pointer-events: none; }
-  select { width: 100%; max-width: 13rem; min-height: 2.75rem; padding: 0 1.5rem 0 0; border: 0; appearance: none; border-radius: 0; background: transparent; color: inherit; font-size: inherit; cursor: pointer; }
-  .mobile-filter-button { display: flex; align-items: center; gap: 0.5rem; padding: 0; border: 0; background: none; min-height: 2.75rem; }
-  .mobile-filter-button svg { width: 1.25rem; height: 1.25rem; fill: var(--color-paper); stroke: currentColor; stroke-width: 1; }
-  .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--grid-gap); row-gap: 1.875rem; }
+  catalog-collection { display: block; padding-bottom: 1.5rem; }
+  .collection-toolbar { display: flex; align-items: center; justify-content: flex-start; min-height: 3.5rem; font: 400 0.875rem / 1.2 var(--font-body); letter-spacing: 0.045em; text-transform: uppercase; }
+  .product-count { font-size: 0.75rem; }
+  .desktop-controls { display: none; }
+  .filter-button { display: flex; align-items: center; gap: 0.5rem; padding: 0; border: 0; background: none; min-height: 2.75rem; font: inherit; text-transform: inherit; }
+  .filter-button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem var(--grid-gap); }
   .empty-results { padding: 5rem 1rem; text-align: center; }
-  .active-filters { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; font-size: 0.875rem; }
+  .active-filters { display: flex; justify-content: space-between; gap: 1rem; margin: 0.5rem 0.75rem 1.5rem; font-size: 0.875rem; }
   .active-filters button, .reset-button { padding: 0; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 0.25em; font-size: 0.875rem; }
-  .drawer-footer { display: none; }
-  dialog { position: fixed; inset: 0 0 0 auto; width: 100%; height: 100dvh; max-width: 100%; max-height: 100%; margin: 0; padding: 0 1rem; border: 0; background: var(--color-paper); color: var(--color-ink); }
-  dialog::backdrop { background: rgb(0 0 0 / 60%); }
-  .drawer-heading { display: flex; align-items: center; justify-content: space-between; min-height: 3.75rem; border-bottom: 1px solid var(--color-line); }
-  .drawer-heading h3 { font-size: 0.9375rem; }
+  dialog { position: fixed; inset: 0 0 0 auto; width: 100%; height: 100dvh; max-width: 100%; max-height: 100%; margin: 0; padding: 0 1.25rem; border: 0; background: var(--color-paper); color: var(--color-ink); }
+  dialog::backdrop { background: rgb(0 0 0 / 50%); }
+  .drawer-heading { display: flex; align-items: center; justify-content: space-between; min-height: 4.5rem; border-bottom: 1px solid var(--color-line); }
+  .drawer-heading h3 { font: 400 1.5rem / 1.15 var(--font-display); }
   .close-filters { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0.875rem; border: 0; background: none; }
   .close-filters svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1; }
-  dialog .filter-form, dialog .filter-groups { display: block; }
-  dialog .filter-options { position: static; min-width: 0; padding: 0 0 1rem; border: 0; }
-  dialog .filter-dropdown { border-bottom: 1px solid var(--color-line); padding-block: 0.75rem; }
-  dialog summary { justify-content: space-between; font-size: 0.875rem; }
-  dialog .sort-field { display: grid; gap: 0.5rem; padding-block: 1.5rem; font-size: 0.875rem; }
-  dialog .sort-select select { max-width: none; }
-  dialog .drawer-footer { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
+  .filter-dropdown { border-bottom: 1px solid var(--color-line); padding-block: 0.75rem; }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; min-height: 2.75rem; list-style: none; font: 400 0.875rem / 1.2 var(--font-mono); text-transform: uppercase; }
+  summary::-webkit-details-marker { display: none; }
+  summary svg, .sort-select svg { width: 0.625rem; height: 0.5rem; fill: none; stroke: currentColor; stroke-width: 1; }
+  .filter-options { padding: 0 0 1rem; }
+  .filter-options > label { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding-block: 0.5rem; font-size: 1rem; }
+  input[type='checkbox'] { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--color-ink); }
+  .price-range { display: flex; gap: 1rem; }
+  .price-range > label { display: grid; width: 50%; gap: 0.5rem; }
+  input[type='number'] { width: 100%; min-height: 2.75rem; border: 1px solid var(--color-line); border-radius: 0; padding: 0.5rem; background: transparent; color: inherit; font-size: 1rem; }
+  input::placeholder { color: var(--color-muted); opacity: 1; }
+  .sort-field { display: grid; gap: 0.75rem; padding-block: 1.5rem; font: 400 0.875rem / 1.4 var(--font-mono); text-transform: uppercase; }
+  .sort-select { position: relative; display: flex; align-items: center; }
+  .sort-select svg { position: absolute; right: 1rem; pointer-events: none; }
+  select { width: 100%; min-height: 2.75rem; padding: 0.5rem 2.5rem 0.5rem 0.75rem; border: 1px solid var(--color-line); appearance: none; border-radius: 0; background: var(--color-paper); color: inherit; font: 400 1rem / 1.4 var(--font-body); cursor: pointer; }
+  .drawer-footer { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.5rem 0; border-top: 1px solid var(--color-line); }
   catalog-collection:not(:defined) [data-controls] { visibility: hidden; }
-  @media (max-width: 749px) { .desktop-controls { display: none; } }
-  @media (min-width: 750px) {
-    catalog-collection { padding-top: 0.625rem; padding-bottom: 1.25rem; }
-    .collection-toolbar { margin-bottom: 2.5rem; font-size: 0.875rem; }
-    .mobile-filter-button { display: none; }
-    .product-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 0; }
-    dialog { width: 40vw; min-width: 22rem; padding-inline: 1.875rem; }
+  @media (min-width: 900px) {
+    .collection-toolbar { min-height: 2.75rem; height: 2.7vw; font-size: clamp(0.875rem, 0.75vw, 1.5rem); }
+    .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 0.6vw; }
+    dialog { width: 32rem; padding-inline: 2rem; }
   }
 </style>

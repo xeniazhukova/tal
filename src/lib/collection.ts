@@ -13,7 +13,8 @@ const normalize = (text: string) => text.toLocaleLowerCase('ru').replaceAll('ё'
 export function filterCollection(products: Product[], filters: CollectionFilters): Product[] {
   const words = normalize(filters.query).trim().split(/\s+/).filter(Boolean);
   const filtered = products.filter((product) => {
-    const text = normalize(`${product.category} ${product.name} ${product.description} ${product.materials}`);
+    const category = ['Моносерьга', 'Клипса'].includes(product.category) ? `${product.category} Серьги` : product.category;
+    const text = normalize(`${category} ${product.name} ${product.color} ${product.description} ${product.materials}`);
     const available = product.variants.some((variant) => variant.available);
     return words.every((word) => text.includes(word))
       && (!filters.availability.length || filters.availability.includes(available ? 'in' : 'out'))

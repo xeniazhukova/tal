@@ -6,11 +6,11 @@ interface Props { product: Product; }
 const { product } = Astro.props;
 ---
 
-<product-gallery aria-label={`Фотографии: ${product.name}`}>
+<product-gallery aria-label={`Фотографии: ${product.name} — ${product.color}`}>
   <div class="gallery-slides">
     {product.images.map((image, index) => (
       <figure data-slide>
-        <Image src={productImage(image.src)} alt={image.alt} widths={[480, 720, 1080, 1440]} sizes="(min-width: 900px) 58vw, 100vw" loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} />
+        <Image src={productImage(image.src)} alt={image.alt} widths={[...new Set([480, 720, 1080, 1440].map(width => Math.min(width, productImage(image.src).width)))]} sizes="(min-width: 900px) 46.5vw, 100vw" loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} />
       </figure>
     ))}
   </div>
@@ -64,13 +64,14 @@ const { product } = Astro.props;
 <style>
   product-gallery { display: block; min-width: 0; }
   .gallery-slides { display: grid; gap: 1rem; }
-  figure { margin: 0; aspect-ratio: 1; background: var(--color-image); }
+  figure { margin: 0; aspect-ratio: 32 / 45; background: var(--color-image); }
   figure :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .gallery-controls { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; }
   .thumbnails { display: flex; gap: 0.75rem; flex-wrap: wrap; }
   .thumbnails button { width: 4.5rem; height: 4.5rem; border: 1px solid transparent; padding: 0.2rem; background: transparent; }
   .thumbnails button[aria-pressed='true'] { border-color: var(--color-ink); }
   .thumbnails :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .gallery-count { flex-shrink: 0; color: var(--color-muted); font-size: 0.875rem; }
+  .gallery-count { flex-shrink: 0; color: var(--color-muted); font: 400 0.75rem / 1.4 var(--font-mono); text-transform: uppercase; }
+  @media (min-width: 900px) { figure { aspect-ratio: auto; height: var(--product-panel-height); } }
   @media (max-width: 500px) { .thumbnails button { width: 3.5rem; height: 3.5rem; } }
 </style>

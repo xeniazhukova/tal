@@ -26,6 +26,15 @@ test('catalog supports sized, one-size, and unavailable products', () => {
   assert.equal(isAvailable({ variants: [] }), false);
 });
 
+test('catalog allows omitted measurements but rejects empty provided details', () => {
+  const withoutMeasurements = { ...first };
+  delete withoutMeasurements.sizing;
+  assert.equal(catalogSchema.safeParse([withoutMeasurements]).success, true);
+  for (const change of [{ sizing: '' }, { materials: '' }, { description: '' }, { care: '' }]) {
+    assert.equal(catalogSchema.safeParse([{ ...withoutMeasurements, ...change }]).success, false);
+  }
+});
+
 test('catalog rejects duplicate identities, URLs, and variant IDs', () => {
   const second: Product = { ...first, id: `${first.id}-copy`, slug: `${first.slug}-copy`, variants: first.variants.map((variant) => ({ ...variant, id: `${variant.id}-copy` })) };
   for (const invalid of [
