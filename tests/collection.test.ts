@@ -44,3 +44,34 @@ test('sorting does not mutate catalog and reset returns every product', () => {
   assert.deepEqual(products.map((product) => product.id), original);
   assert.equal(filterCollection(products, defaults).length, products.length);
 });
+
+test('search normalizes whitespace and ё, and matches description and materials', () => {
+  const product = { ...products[0]!, name: 'Рифлёный браслет', color: 'Жёлтый', description: 'Для повседневных образов', materials: 'Латунь с покрытием' };
+  for (const query of ['  ЖЕЛТЫЙ\n рифленый  ', 'повседневных латунь', '\t ']) {
+    assert.deepEqual(filterCollection([product], { ...defaults, query }), [product]);
+  }
+  assert.deepEqual(filterCollection([product], { ...defaults, query: 'латунь отсутствует' }), []);
+});
+
+test('filter boundaries, availability, and all sort modes use deterministic examples', () => {
+  const entries = [
+    { ...products[0]!, id: 'b', name: 'Браслет', price: 20000, order: 2, variants: [{ id: 'b-1', label: 'Один', available: false }] },
+    { ...products[0]!, id: 'c', name: 'Серьги', price: 10000, order: 1 },
+    { ...products[0]!, id: 'a', name: 'Кольцо', price: 15000, order: 2 },
+  ];
+  const ids = (filters: Partial<CollectionFilters>) => filterCollection(entries, { ...defaults, ...filters }).map((entry) => entry.id);
+  assert.deepEqual(ids({}), ['c', 'a', 'b']);
+  assert.deepEqual(ids({ sort: 'unknown' }), ['c', 'a', 'b']);
+  assert.deepEqual(ids({ sort: 'price-asc' }), ['c', 'a', 'b']);
+  assert.deepEqual(ids({ sort: 'price-desc' }), ['b', 'a', 'c']);
+  assert.deepEqual(ids({ sort: 'name-asc' }), ['b', 'a', 'c']);
+  assert.deepEqual(ids({ sort: 'name-desc' }), ['c', 'a', 'b']);
+  assert.deepEqual(ids({ availability: ['out'] }), ['b']);
+  assert.deepEqual(ids({ availability: ['in'] }), ['c', 'a']);
+  assert.deepEqual(ids({ minPrice: 15000 }), ['a', 'b']);
+  assert.deepEqual(ids({ maxPrice: 15000 }), ['c', 'a']);
+  assert.deepEqual(ids({ minPrice: 15000, maxPrice: 15000 }), ['a']);
+  assert.deepEqual(ids({ minPrice: 20001 }), []);
+  assert.deepEqual(ids({ maxPrice: 9999 }), []);
+  assert.deepEqual(filterCollection([], defaults), []);
+});

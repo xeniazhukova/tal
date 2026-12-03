@@ -1,0 +1,36 @@
+name: Website tests
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm test:coverage
+      - run: pnpm check
+      - run: pnpm test:e2e
+      - name: Check metadata with a configured domain
+        run: pnpm test:e2e --project=chromium --grep 'metadata|robots|unknown routes'
+        env:
+          TEST_SITE_URL: https://tal.example
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-domain
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-reports
+          path: |
+            playwright-report/
+            playwright-report-domain/
+            test-results/
+          retention-days: 14

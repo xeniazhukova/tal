@@ -16,7 +16,7 @@ import { site } from '../config/site';
       const dialog = this.querySelector('dialog');
       if (!trigger || !dialog) return;
       trigger.addEventListener('click', () => { if (!dialog.open) { dialog.showModal(); trigger.setAttribute('aria-expanded', 'true'); } });
-      dialog.addEventListener('close', () => trigger.setAttribute('aria-expanded', 'false'));
+      dialog.addEventListener('close', () => { trigger.setAttribute('aria-expanded', 'false'); trigger.focus(); });
       dialog.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => dialog.close()));
       dialog.addEventListener('click', (event) => {
         const bounds = dialog.getBoundingClientRect();

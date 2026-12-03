@@ -5,7 +5,7 @@
 :root {
   --color-paper: #fcfaf7;
   --color-ink: #000000;
-  --color-muted: #757575;
+  --color-muted: #737373;
   --color-line: #e0e0e0;
   --color-image: #eceeed;
   --color-on-dark: var(--color-paper);

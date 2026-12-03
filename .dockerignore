@@ -5,4 +5,11 @@ dist
 .env
 .env.*
 tests
+test-results
+playwright-report
+playwright-report-domain
+tmp
+docs
+.github
+playwright.config.ts
 README.md

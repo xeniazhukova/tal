@@ -55,4 +55,37 @@ test('prices are formatted from kopecks without losing fractional amounts', () =
   assert.match(formatPrice(890000, 'RUB'), /^8\s900\s₽$/);
   assert.match(formatPrice(890050, 'RUB'), /^8\s900,5\s₽$/);
   assert.match(formatPrice(0, 'RUB'), /^0\s₽$/);
+  assert.match(formatPrice(1, 'RUB'), /^0,01\s₽$/);
+});
+
+test('catalog rejects empty catalogs, malformed identities and unsafe image paths', () => {
+  assert.equal(catalogSchema.safeParse([]).success, false);
+  for (const change of [
+    { id: '' }, { id: 'Tal-1' }, { slug: 'two--hyphens' },
+    { order: -1 }, { order: 0.5 }, { currency: 'USD' },
+    { price: NaN }, { price: Infinity }, { price: '340000' },
+    { images: [{ src: '../ring.png', alt: 'Кольцо' }] },
+    { images: [{ src: 'ring.svg', alt: 'Кольцо' }] },
+    { images: [{ src: 'ring.png', alt: '  ' }] },
+    { variants: [{ id: 'bad/id', label: '17', available: true }] },
+    { variants: [{ id: 'valid', label: ' ', available: true }] },
+    { variants: [{ id: 'valid', label: '17', available: 'true' }] },
+  ]) assert.equal(catalogSchema.safeParse([{ ...first, ...change }]).success, false, JSON.stringify(change));
+  for (const field of ['name', 'category', 'color', 'description', 'materials', 'care', 'sizing']) {
+    assert.equal(catalogSchema.safeParse([{ ...first, [field]: ' \n ' }]).success, false, field);
+  }
+});
+
+test('catalog rejects repeated variant IDs within a product with a useful error path', () => {
+  const parsed = catalogSchema.safeParse([{ ...first, variants: [first.variants[0], first.variants[0]] }]);
+  assert.equal(parsed.success, false);
+  if (!parsed.success) assert.deepEqual(parsed.error.issues[0]?.path, [0, 'variants', 1, 'id']);
+});
+
+test('catalog trims copy and supports each allowed raster format', () => {
+  for (const extension of ['png', 'jpg', 'jpeg', 'webp', 'avif']) {
+    const [product] = catalogSchema.parse([{ ...first, name: ' Кольцо ', images: [{ src: `ring-1.${extension}`, alt: ' Кольцо на руке ' }] }]);
+    assert.equal(product!.name, 'Кольцо');
+    assert.equal(product!.images[0]!.alt, 'Кольцо на руке');
+  }
 });

@@ -1,0 +1,129 @@
+import { test, expect, products, expectAccessible, expectImagesLoaded, expectNoOverflow } from './fixtures';
+import { site } from '../../src/config/site';
+
+test('about page, footer links and unavailable services work as configured', async ({ page }) => {
+  await page.goto('/about/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Своя линия.');
+  await expect(page.getByRole('button', { name: 'Корзина недоступна' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Вход — личный кабинет недоступен', includeHidden: true })).toBeDisabled();
+  await expect(page.locator('#contacts')).toHaveCount(site.orderContact ? 1 : 0);
+  await expect(page.locator('a[href=""]')).toHaveCount(0);
+  await expectImagesLoaded(page);
+  await expectNoOverflow(page);
+  await expectAccessible(page);
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Материалы и уход' }).click();
+  await expect(page.locator('#details')).toBeVisible();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Браслеты', exact: true }).click();
+  await expect(page.locator('[data-query-label]')).toHaveText('Поиск: Браслет');
+  await expect(page.locator('[data-product-grid] article:visible')).toHaveCount(products.filter((product) => product.category === 'Браслет').length);
+});
+
+test('mobile menu opens, keeps background controls inert, cancels and navigates to a category', async ({ page, browserName }) => {
+  test.skip(page.viewportSize()!.width >= 900, 'Mobile navigation is hidden on desktop');
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Открыть меню' });
+  const dialog = page.getByRole('dialog', { name: 'Навигация по сайту' });
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('button', { name: 'Закрыть меню' })).toBeFocused();
+  for (let index = 0; index < 8; index++) {
+    await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+    // Native dialogs may move focus to browser chrome between tab cycles.
+    expect(await dialog.evaluate((element) => element.contains(document.activeElement) || document.activeElement === document.body)).toBe(true);
+  }
+  await expectAccessible(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await trigger.click();
+  await page.getByRole('button', { name: 'Закрыть меню' }).click();
+  await expect(dialog).toBeHidden();
+  await trigger.click();
+  await dialog.getByRole('link', { name: 'Серьги', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('[data-query-label]')).toHaveText('Поиск: Серьги');
+  const earrings = products.filter((product) => ['Серьги', 'Моносерьга', 'Клипса'].includes(product.category));
+  await expect(page.locator('[data-product-grid] article:visible')).toHaveCount(earrings.length);
+});
+
+test('skip link moves keyboard focus to the main content', async ({ page, browserName }) => {
+  await page.goto('/');
+  // macOS Safari uses Option+Tab to include links in keyboard navigation.
+  await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+  const skip = page.getByRole('link', { name: 'Перейти к содержимому' });
+  await expect(skip).toBeFocused();
+  await skip.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('search from a product navigates to the filtered collection', async ({ page }) => {
+  await page.goto(`/products/${products[0]!.slug}/`);
+  await page.locator('header-search summary').click();
+  await page.getByRole('searchbox').fill('браслет');
+  await page.getByRole('searchbox').press('Enter');
+  await expect(page).toHaveURL(/\/\?q=.*#collection$/);
+  await expect(page.locator('[data-query-label]')).toHaveText('Поиск: браслет');
+});
+
+test('unknown routes return a real 404 with a working recovery link', async ({ page }) => {
+  const response = await page.goto('/this-page-does-not-exist/');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('ничего нет');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expectNoOverflow(page);
+  await expectAccessible(page);
+  await page.getByRole('link', { name: 'Посмотреть украшения' }).click();
+  await expect(page.locator('[data-product-grid] article:visible')).toHaveCount(products.length);
+});
+
+test('robots, sitemap and favicon match build configuration', async ({ request }) => {
+  const robots = await request.get('/robots.txt');
+  expect(robots.status()).toBe(200);
+  expect(robots.headers()['content-type']).toContain('text/plain');
+  expect(await robots.text()).toContain(site.demo ? 'Disallow: /' : 'Allow: /');
+  const siteUrl = process.env.TEST_SITE_URL ?? '';
+  expect((await robots.text()).includes('Sitemap:')).toBe(Boolean(siteUrl) && !site.demo);
+  const sitemap = await request.get('/sitemap.xml');
+  expect(sitemap.status()).toBe(200);
+  expect(sitemap.headers()['content-type']).toMatch(/^(application|text)\/xml(?:;|$)/);
+  const xml = await sitemap.text();
+  const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+  expect(locations.sort()).toEqual(siteUrl ? ['/', '/about/', ...products.map((product) => `/products/${product.slug}/`)].map((path) => new URL(path, siteUrl).href).sort() : []);
+  expect(xml).not.toContain('/404');
+  const favicon = await request.get('/favicon.svg');
+  expect(favicon.status()).toBe(200);
+  expect(favicon.headers()['content-type']).toContain('image/svg+xml');
+});
+
+for (const path of ['/', '/about/', `/products/${products[0]!.slug}/`]) {
+  test(`metadata respects SITE_URL: ${path}`, async ({ page, request }) => {
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S+/);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', await page.title());
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', (await page.locator('meta[name="description"]').getAttribute('content'))!);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(site.demo ? 1 : 0);
+    const siteUrl = process.env.TEST_SITE_URL ?? '';
+    if (siteUrl) {
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new URL(path, siteUrl).href);
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', new URL(path, siteUrl).href);
+      const image = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!);
+      expect(image.origin).toBe(new URL(siteUrl).origin);
+      expect((await request.get(image.pathname)).status()).toBe(200);
+    } else {
+      await expect(page.locator('link[rel="canonical"], meta[property="og:url"], meta[property="og:image"], link[rel="sitemap"]')).toHaveCount(0);
+    }
+  });
+}
+
+test('small screens and zoom-sized viewports keep content inside the page', async ({ page }) => {
+  for (const width of [320, 768, 900, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/', '/about/', `/products/${products[0]!.slug}/`]) {
+      await page.goto(path);
+      await expectNoOverflow(page);
+    }
+  }
+});

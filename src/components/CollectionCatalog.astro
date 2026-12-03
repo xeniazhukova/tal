@@ -106,6 +106,7 @@ const maxPrice = Math.ceil(Math.max(...products.map((product) => product.price))
         desktop.append(form);
         form.querySelectorAll('details').forEach((details) => { details.open = false; });
         trigger.setAttribute('aria-expanded', 'false');
+        trigger.focus();
       });
       this.querySelector('[data-close-filters]')?.addEventListener('click', () => dialog.close());
       dialog.addEventListener('click', (event) => {

@@ -10,7 +10,7 @@ const isAbout = Astro.url.pathname.startsWith('/about');
   <div class="header-inner page-shell">
     <a class="wordmark" href="/" aria-label="Таль — главная">Таль.</a>
     <nav class="main-nav" aria-label="Основная навигация"><a href="/#collection" aria-current={isHome ? 'page' : undefined}>Каталог</a><a href="/about/" aria-current={isAbout ? 'page' : undefined}>О Таль</a></nav>
-    <div class="header-tools"><HeaderSearch /><button class="account-button" type="button" disabled aria-label="Личный кабинет недоступен">Вход</button><button class="bag-button" type="button" disabled aria-label="Корзина недоступна">Корзина (0)</button><MobileMenu /></div>
+    <div class="header-tools"><HeaderSearch /><button class="account-button" type="button" disabled aria-label="Вход — личный кабинет недоступен">Вход</button><button class="bag-button" type="button" disabled aria-label="Корзина недоступна">Корзина (0)</button><MobileMenu /></div>
   </div>
 </header>
 <script>

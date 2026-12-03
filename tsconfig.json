@@ -5,5 +5,5 @@
     "allowImportingTsExtensions": true
   },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "node_modules"]
+  "exclude": ["dist", "node_modules", "playwright-report", "playwright-report-domain", "test-results"]
 }
