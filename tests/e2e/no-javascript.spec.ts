@@ -8,6 +8,11 @@ test('catalog and native navigation remain usable without JavaScript', async ({ 
   await expect(page.getByRole('button', { name: 'Фильтровать' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Открыть меню' })).toBeHidden();
   await expect(page.getByRole('navigation', { name: 'Основная навигация' })).toBeVisible();
+  const card = page.locator('[data-product-grid] article').first();
+  await expect(card.locator('[data-card-controls]')).toBeHidden();
+  const href = await card.locator('.photo-link').getAttribute('href');
+  await card.locator('.photo-link').click();
+  await expect(page).toHaveURL(href!);
   await page.getByRole('navigation', { name: 'Основная навигация' }).getByRole('link', { name: 'О Таль' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Своя линия.');
 });
