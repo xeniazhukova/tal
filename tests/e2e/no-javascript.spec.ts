@@ -13,8 +13,9 @@ test('catalog and native navigation remain usable without JavaScript', async ({ 
   const href = await card.locator('.photo-link').getAttribute('href');
   await card.locator('.photo-link').click();
   await expect(page).toHaveURL(href!);
-  await page.getByRole('navigation', { name: 'Основная навигация' }).getByRole('link', { name: 'О Таль' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Своя линия.');
+  await page.getByRole('navigation', { name: 'Основная навигация' }).getByRole('link', { name: 'Каталог' }).click();
+  await expect(page).toHaveURL('/#collection');
+  await expect(page.locator('[data-product-grid] article')).toHaveCount(products.length);
 });
 
 test('product photos, care and size selection work without JavaScript', async ({ page }) => {

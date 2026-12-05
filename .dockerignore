@@ -9,6 +9,7 @@ test-results
 playwright-report
 playwright-report-domain
 tmp
+output
 docs
 .github
 playwright.config.ts

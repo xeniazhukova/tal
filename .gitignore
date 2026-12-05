@@ -9,3 +9,4 @@ playwright-report/
 playwright-report-domain/
 test-results/
 /tmp/
+/output/

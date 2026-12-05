@@ -3,7 +3,9 @@ import { site } from '../../src/config/site';
 
 test('about page, footer links and unavailable services work as configured', async ({ page }) => {
   await page.goto('/about/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Своя линия.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('О Таль');
+  await expect(page.locator('.about-copy h1')).toHaveCount(0);
+  await expect(page.locator('.header-inner .main-nav').getByRole('link', { name: 'О Таль', includeHidden: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: 'Корзина недоступна' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Вход — личный кабинет недоступен', includeHidden: true })).toBeDisabled();
   await expect(page.locator('#contacts')).toHaveCount(site.orderContact ? 1 : 0);

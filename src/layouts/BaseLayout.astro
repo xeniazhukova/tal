@@ -7,9 +7,9 @@ import { site } from '../config/site';
 import { productImage } from '../lib/images';
 import '../styles/global.css';
 
-interface Props { title?: string; fullTitle?: string; description?: string; image?: ImageMetadata; noindex?: boolean; headerOverlay?: boolean; }
-const { title, fullTitle, description = site.description, image = productImage('ring-silver-studio-v2.png'), noindex = false, headerOverlay = false } = Astro.props;
-const pageTitle = fullTitle ?? (title ? `${title} — ${site.name}` : `${site.name} — украшения в вашем ритме`);
+interface Props { title?: string; fullTitle?: string; description?: string; image?: ImageMetadata; noindex?: boolean; }
+const { title, fullTitle, description = site.description, image = productImage('ring-silver-studio-v2.png'), noindex = false } = Astro.props;
+const pageTitle = fullTitle ?? (title ? `${title} — ${site.name}` : `${site.name} — украшения, которые хочется носить`);
 const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const socialImage = await getImage({ src: image, width: Math.min(1200, image.width), format: 'jpg' });
 const socialUrl = Astro.site ? new URL(socialImage.src, Astro.site) : undefined;
@@ -39,8 +39,8 @@ const socialUrl = Astro.site ? new URL(socialImage.src, Astro.site) : undefined;
   </head>
   <body>
     <a class="skip-link" href="#main">Перейти к содержимому</a>
-    <Header overlay={headerOverlay} />
-    <main id="main" tabindex="-1" class:list={{ 'main-overlay': headerOverlay }}><slot /></main>
+    <Header />
+    <main id="main" tabindex="-1"><slot /></main>
     <Footer />
   </body>
 </html>
@@ -48,5 +48,4 @@ const socialUrl = Astro.site ? new URL(socialImage.src, Astro.site) : undefined;
 <style>
   main:focus { outline: none; }
   main { padding-top: var(--header-height); }
-  main.main-overlay { padding-top: 0; }
 </style>

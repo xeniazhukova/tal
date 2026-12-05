@@ -8,15 +8,9 @@
   --color-muted: #737373;
   --color-line: #e0e0e0;
   --color-image: #eceeed;
-  --color-on-dark: var(--color-paper);
   --font-body: Arial, Helvetica, sans-serif;
   --font-display: 'Old Standard TT', Georgia, 'Times New Roman', serif;
   --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
-  --space-xs: 0.5rem;
-  --space-sm: 1rem;
-  --space-md: 1.5rem;
-  --space-lg: 3rem;
-  --space-xl: 6rem;
   --page-gutter: 0.625rem;
   --header-height: 4.25rem;
   --grid-gap: 0.625rem;
@@ -46,7 +40,6 @@ legend { padding: 0; }
 html { scroll-padding-top: calc(var(--header-height) + 1rem); }
 .page-shell { width: 100%; padding-inline: var(--page-gutter); margin-inline: auto; }
 .eyebrow { font: 400 0.875rem / 1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0; }
-.muted { color: var(--color-muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .text-link { font: 400 0.875rem / 1.4 var(--font-mono); text-transform: uppercase; text-decoration: none; }
 .text-link:hover { text-decoration: underline; }

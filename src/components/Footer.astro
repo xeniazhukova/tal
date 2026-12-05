@@ -8,7 +8,7 @@ const detailsLink = firstProduct ? `/products/${firstProduct.data.slug}/#details
 <footer class="site-footer page-shell">
   <div class="footer-brand"><a href="/" aria-label="Таль — главная">Таль.</a></div>
   <nav class="footer-catalog" aria-label="Каталог"><h2>Украшения</h2><a href="/#collection">Все украшения</a><a href="/?q=Кольцо#collection">Кольца</a><a href="/?q=Серьги#collection">Серьги</a><a href="/?q=Браслет#collection">Браслеты</a></nav>
-  <nav class="footer-information" aria-label="О бренде"><h2>Таль</h2><a href="/about/">О Таль</a><a href={detailsLink}>Материалы и уход</a>{site.orderContact && <a href={site.orderContact}>Связаться с нами</a>}</nav>
+  <nav class="footer-information" aria-label="О бренде"><h2>Таль</h2><a href={detailsLink}>Материалы и уход</a>{site.orderContact && <a href={site.orderContact}>Связаться с нами</a>}</nav>
   <p class="copyright">© {new Date().getFullYear()} Таль</p>
 </footer>
 <style>

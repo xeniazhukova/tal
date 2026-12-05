@@ -1,29 +1,43 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import brandImage from '../assets/about-landscape-restored-v2.png';
+import brandImage from '../assets/about-founder-geometric-v1.png';
 import { site } from '../config/site';
 ---
-<BaseLayout fullTitle="О Таль — своя линия" description="Таль началась с имени реки Тальша. Знакомство с брендом и нашим выбором украшений: плавные линии, простые объёмы, выразительные изгибы.">
+<BaseLayout fullTitle="О Таль" description="Как появилась Таль — магазин украшений с личным отбором основательницы. История проекта и взгляд, который объединяет её находки.">
   <section class="about-intro page-shell" aria-labelledby="about-title">
+    <h1 id="about-title" class="sr-only">О Таль</h1>
     <div class="about-copy">
-      <h1 id="about-title">Своя линия.</h1>
       <div class="about-description">
-        <p>Таль началась с имени. Его подсказала Тальша — река в Ивановской области. Нам понравилось, как звучит это слово: коротко, мягко, спокойно. Мы оставили в нём самое близкое — Таль.</p>
-        <p>Такое же ощущение мы ищем в украшениях: плавные линии, простые объёмы, выразительные изгибы.</p>
-        <p>Мы собираем Таль, выбирая украшения, которые хотелось бы носить самим. С белой рубашкой, мягким трикотажем, любимым пальто. Одно кольцо, привычная пара серёг, браслет, который виден из-под рукава.</p>
+        <p>Таль — мой выбор украшений.</p>
+        <p>Мне нравится находить вещи, к которым хочется присмотреться. Замечать форму, неожиданный изгиб, сочетание поверхностей. Представлять, как они будут выглядеть на мне.</p>
+        <p>В какой-то момент мне захотелось собрать свои находки в одном месте и поделиться ими. Так появилась Таль.</p>
+        <p>Мне близка спокойная одежда с одной выразительной деталью. Я люблю, когда в образе есть что-то, за что цепляется взгляд. Поэтому украшения для меня — очень личный выбор.</p>
+        <p>В Таль я собираю то, что выбрала бы для себя. У каждой вещи здесь есть простая причина оказаться: она меня заинтересовала, мне захотелось её рассмотреть, примерить, носить.</p>
+        <p>Буду рада, если среди моих находок вы увидите что-то своё.</p>
+        <div class="about-signoff">
+          <p class="about-signature">
+            <span class="about-founder-name">Ксения</span>
+            <span class="about-founder-role">Основательница Таль</span>
+          </p>
+          <a class="text-link about-catalog-link" href="/#collection">Смотреть украшения <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </div>
-    <div class="about-image"><Image src={brandImage} alt="Лесное озеро в тумане и тропинка, ведущая к воде" widths={[320, 640, 960, brandImage.width]} sizes="(min-width: 900px) min(50vw, 65vh), calc(100vw - 1.25rem)" quality={95} loading="eager" /></div>
+    <div class="about-image"><Image src={brandImage} alt="Геометрический портрет основательницы Таль в графитовом пальто на фоне светлых и тёмных плоскостей с полупрозрачной лентой" widths={[320, 640, 960, brandImage.width]} sizes="(min-width: 900px) min(50vw, 65vh), calc(100vw - 1.25rem)" quality={95} loading="eager" /></div>
   </section>
   {site.orderContact && <section id="contacts" class="contacts"><h2>На связи</h2><p>Поможем выбрать украшение и ответим на вопросы.</p><a class="text-link" href={site.orderContact}>Написать Таль</a></section>}
 </BaseLayout>
 <style>
   .about-intro { display: grid; gap: 1.5rem; padding-block: 1.25rem 0; }
   .about-copy { display: flex; flex-direction: column; align-items: flex-start; padding-inline: 1rem; }
-  h1 { margin-bottom: 1.25rem; font: 400 clamp(2.5rem, 4vw, 4rem) / 1.05 var(--font-display); letter-spacing: -0.025em; }
   .about-description { max-width: 29rem; font: 400 1.125rem / 1.45 var(--font-display); }
   .about-description p + p { margin-top: 1rem; }
+  .about-signoff { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; }
+  .about-founder-name { display: block; font-style: italic; }
+  .about-founder-role { display: block; margin-top: 0.25rem; font: 400 0.75rem / 1.4 var(--font-mono); }
+  .about-catalog-link { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; border-bottom: 1px solid currentColor; font-size: 0.75rem; white-space: nowrap; }
+  .about-catalog-link:hover { text-decoration: none; }
   .about-image { display: flex; align-items: center; justify-content: center; min-width: 0; }
   .about-image :global(img) { width: 100%; height: auto; object-fit: contain; }
   h2 { font: 400 clamp(2rem, 3.3vw, 3.5rem) / 1.1 var(--font-display); letter-spacing: -0.02em; margin-bottom: 2rem; }
@@ -32,8 +46,8 @@ import { site } from '../config/site';
   @media (min-width: 900px) {
     .about-intro { grid-template-columns: 45% 55%; align-items: center; align-content: center; gap: 0; min-height: calc(100svh - var(--header-height)); padding-block: 1rem; }
     .about-copy { padding: 1rem 4.3vw; }
-    h1 { margin-bottom: 1.5rem; }
-    .about-description { font-size: clamp(1rem, 1.35vw, 1.375rem); line-height: 1.4; }
+    .about-description { max-width: 31rem; font-size: clamp(1rem, min(1.2vw, 2.2svh), 1.25rem); line-height: 1.35; }
+    .about-description > p + p { margin-top: 0.75rem; }
     .about-image :global(img) { width: auto; max-height: calc(100svh - var(--header-height) - 2rem); }
   }
 </style>
