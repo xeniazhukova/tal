@@ -56,7 +56,11 @@ const href = `/products/${product.slug}/`;
         if (!width || viewport.getBoundingClientRect().width !== width) return;
         const position = Math.max(0, Math.min(images.length - 1, viewport.scrollLeft / width));
         current = Math.round(position);
-        if (requested !== undefined && Math.abs(viewport.scrollLeft - requested * width) < 1) requested = undefined;
+        if (requested !== undefined && Math.abs(viewport.scrollLeft - requested * width) < 1) {
+          requested = undefined;
+          // Restore native snapping only after the release animation reaches its photo.
+          this.classList.remove('is-sliding');
+        }
         const selected = requested ?? current;
         this.style.setProperty('--photo-index', String(position));
         previous.disabled = selected === 0;
@@ -73,7 +77,7 @@ const href = `/products/${product.slug}/`;
       previous.addEventListener('click', () => show((requested ?? current) - 1));
       next.addEventListener('click', () => show((requested ?? current) + 1));
       viewport.addEventListener('scroll', update, { passive: true });
-      viewport.addEventListener('wheel', () => { requested = undefined; update(); }, { passive: true });
+      viewport.addEventListener('wheel', () => { requested = undefined; this.classList.remove('is-sliding'); update(); }, { passive: true });
       viewport.addEventListener('keydown', (event) => {
         let target: number;
         if (event.key === 'ArrowLeft') target = (requested ?? current) - 1;
@@ -88,6 +92,9 @@ const href = `/products/${product.slug}/`;
         suppressClick = false;
         if (!event.isPrimary || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
         requested = undefined;
+        // Let the browser handle touch momentum and gesture direction without pointer capture.
+        if (event.pointerType === 'touch') return;
+        this.classList.add('is-sliding');
         viewport.scrollTo({ left: viewport.scrollLeft, behavior: 'instant' });
         update();
         gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, index: current, dragging: false };
@@ -111,10 +118,8 @@ const href = `/products/${product.slug}/`;
         gesture = undefined;
         this.classList.remove('is-dragging');
         if (viewport.hasPointerCapture(id)) viewport.releasePointerCapture(id);
-        if (dragging) {
-          const distance = x - event.clientX;
-          show(index + (event.type === 'pointerup' && Math.abs(distance) > width * 0.2 ? Math.sign(distance) : 0));
-        }
+        const distance = x - event.clientX;
+        show(index + (dragging && event.type === 'pointerup' && Math.abs(distance) >= Math.min(24, width * 0.2) ? Math.sign(distance) : 0));
       };
       viewport.addEventListener('pointerup', finish);
       viewport.addEventListener('pointercancel', finish);
@@ -133,7 +138,6 @@ const href = `/products/${product.slug}/`;
       };
       this.observer = new ResizeObserver(this.syncSize);
       this.observer.observe(this);
-      this.classList.add('is-ready');
       controls.hidden = false;
       update();
     }
@@ -151,7 +155,6 @@ const href = `/products/${product.slug}/`;
   .product-photo { display: block; position: relative; aspect-ratio: 32 / 45; overflow: hidden; background: var(--color-image); }
   .photo-link { display: flex; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; user-select: none; -webkit-user-drag: none; }
   .photo-link::-webkit-scrollbar { display: none; }
-  .is-ready .photo-link { touch-action: pan-y pinch-zoom; }
   .photo-link:focus-visible { outline-offset: -3px; }
   .product-photo :global(.card-image) { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; object-position: center; scroll-snap-align: start; scroll-snap-stop: always; }
   .photo-controls { position: absolute; inset: 0; pointer-events: none; }
@@ -163,7 +166,8 @@ const href = `/products/${product.slug}/`;
   .photo-arrow svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1; }
   .photo-progress { position: absolute; inset: auto 0 0; height: 2px; overflow: hidden; background: rgb(0 0 0 / 12%); }
   .photo-progress span { display: block; width: calc(100% / var(--photo-count)); height: 100%; background: var(--color-ink); transform: translateX(calc(var(--photo-index) * 100%)); }
-  .is-dragging .photo-link { scroll-snap-type: none; cursor: grabbing; }
+  .is-sliding .photo-link { scroll-snap-type: none; }
+  .is-dragging .photo-link { cursor: grabbing; }
   .product-description { display: block; padding: 0.625rem 0.75rem 0.5rem; text-align: left; }
   h3 { font: 400 0.875rem / 1.3 var(--font-mono); text-transform: uppercase; }
   .price { font: italic 400 1.125rem / 1.2 var(--font-display); }

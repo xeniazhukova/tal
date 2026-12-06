@@ -105,6 +105,30 @@ test('mouse drags snap one photo and only a subsequent normal click opens the pr
   await expect(page).toHaveURL(`/products/${ordered[0]!.slug}/`);
 });
 
+test('short diagonal drags settle from the release position without snapping backward', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('[data-product-grid] article').first();
+  const link = card.locator('.photo-link');
+  await link.scrollIntoViewIfNeeded();
+  const box = (await link.boundingBox())!;
+  await link.evaluate((element) => {
+    element.addEventListener('pointerup', () => { element.dataset.releaseLeft = String(element.scrollLeft); });
+  });
+  const x = box.x + box.width * 0.6;
+  const y = box.y + box.height * 0.5;
+  for (const [direction, photo] of [[-1, 2], [1, 1]] as const) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + direction * 28, y + 8, { steps: 4 });
+    const beforeRelease = await link.evaluate((element) => element.scrollLeft);
+    await page.mouse.up();
+    expect(direction * (Number(await link.getAttribute('data-release-left')) - beforeRelease)).toBeLessThan(2);
+    await expect(card.locator('[data-card-status]')).toHaveText(`Фото ${photo} из ${ordered[0]!.images.length}`);
+    await expect.poll(() => link.evaluate((element, photo) => Math.abs(element.scrollLeft - (photo - 1) * element.getBoundingClientRect().width), photo)).toBeLessThan(2);
+    await expect(page).toHaveURL('/');
+  }
+});
+
 test('selected card photos survive sorting, hiding, revealing and resizing without duplicate handlers', async ({ page }) => {
   await page.goto('/');
   const product = ordered[0]!;
@@ -142,19 +166,25 @@ test('related cards browse independently of the large product gallery with reduc
   await expectNoOverflow(page);
 });
 
-test('touch swipes change card photos while vertical scrolling and pinch zoom remain available', async ({ page, browserName, isMobile }) => {
+test('card swipes use native touch scrolling while vertical scrolling and pinch zoom remain available', async ({ page, browserName, isMobile }) => {
   test.skip(browserName !== 'chromium' || !isMobile, 'Trusted touch gestures use the mobile Chromium protocol');
   await page.goto('/');
   const card = page.locator('[data-product-grid] article').first();
   const link = card.locator('.photo-link');
   await link.scrollIntoViewIfNeeded();
+  await link.evaluate((element) => {
+    element.addEventListener('pointercancel', (event) => {
+      if (event instanceof PointerEvent && event.pointerType === 'touch') element.dataset.nativePan = 'true';
+    });
+  });
   await expect(card.locator('[data-card-next]')).toBeHidden();
   await expect(card.locator('.photo-progress')).toBeVisible();
   const box = (await link.boundingBox())!;
   const cdp = await page.context().newCDPSession(page);
   try {
-    await swipe(cdp, page, box.x + box.width * 0.8, box.y + box.height * 0.5, -box.width * 0.6, 0);
+    await swipe(cdp, page, box.x + box.width * 0.8, box.y + box.height * 0.5, -28, 8);
     await expect(card.locator('[data-card-status]')).toHaveText(`Фото 2 из ${ordered[0]!.images.length}`);
+    await expect(link).toHaveAttribute('data-native-pan', 'true');
     await expect.poll(() => link.evaluate((element) => Math.abs(element.scrollLeft - element.clientWidth))).toBeLessThan(2);
     const before = await page.evaluate(() => scrollY);
     await swipe(cdp, page, box.x + box.width * 0.5, box.y + box.height * 0.7, 0, -100);
@@ -171,7 +201,7 @@ test('touch swipes change card photos while vertical scrolling and pinch zoom re
   }
 });
 
-test('long touch swipes move exactly one photo in either direction and a subsequent tap opens the product', async ({ page, browserName, isMobile }) => {
+test('long native touch drags cross photos, snap in both directions and allow a subsequent tap', async ({ page, browserName, isMobile }) => {
   test.skip(browserName !== 'chromium' || !isMobile, 'Trusted touch gestures use the mobile Chromium protocol');
   await page.goto('/');
   const cards = page.locator('[data-product-grid] article');
@@ -180,10 +210,12 @@ test('long touch swipes move exactly one photo in either direction and a subsequ
   await link.scrollIntoViewIfNeeded();
   const box = (await link.boundingBox())!;
   const cdp = await page.context().newCDPSession(page);
+  const forwardPhoto = Math.min(3, ordered[1]!.images.length);
+  const backwardPhoto = Math.max(1, ordered[0]!.images.length - 2);
   try {
     await swipe(cdp, page, box.x + box.width * 0.9, box.y + box.height * 0.5, -box.width * 1.6, 0);
-    await expect(card.locator('[data-card-status]')).toHaveText(`Фото 2 из ${ordered[1]!.images.length}`);
-    await expect.poll(() => link.evaluate((element) => Math.abs(element.scrollLeft - element.getBoundingClientRect().width))).toBeLessThan(1);
+    await expect(card.locator('[data-card-status]')).toHaveText(`Фото ${forwardPhoto} из ${ordered[1]!.images.length}`);
+    await expect.poll(() => link.evaluate((element, photo) => Math.abs(element.scrollLeft - (photo - 1) * element.getBoundingClientRect().width), forwardPhoto)).toBeLessThan(1);
     const first = cards.first();
     const firstLink = first.locator('.photo-link');
     await firstLink.press('End');
@@ -191,8 +223,8 @@ test('long touch swipes move exactly one photo in either direction and a subsequ
     await expect.poll(() => firstLink.evaluate((element) => Math.abs(element.querySelector('img:last-child')!.getBoundingClientRect().left - element.getBoundingClientRect().left))).toBeLessThan(1);
     const firstBox = (await firstLink.boundingBox())!;
     await swipe(cdp, page, firstBox.x + firstBox.width * 0.1, firstBox.y + firstBox.height * 0.5, firstBox.width * 1.6, 0);
-    await expect(first.locator('[data-card-status]')).toHaveText(`Фото ${ordered[0]!.images.length - 1} из ${ordered[0]!.images.length}`);
-    await expect.poll(() => firstLink.evaluate((element) => Math.abs(element.querySelectorAll('img')[element.querySelectorAll('img').length - 2]!.getBoundingClientRect().left - element.getBoundingClientRect().left))).toBeLessThan(1);
+    await expect(first.locator('[data-card-status]')).toHaveText(`Фото ${backwardPhoto} из ${ordered[0]!.images.length}`);
+    await expect.poll(() => firstLink.evaluate((element, photo) => Math.abs(element.scrollLeft - (photo - 1) * element.getBoundingClientRect().width), backwardPhoto)).toBeLessThan(1);
     await expect(page).toHaveURL('/');
     await firstLink.tap();
     await expect(page).toHaveURL(`/products/${ordered[0]!.slug}/`);
