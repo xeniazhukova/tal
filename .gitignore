@@ -9,3 +9,9 @@ playwright-report-domain/
 test-results/
 /tmp/
 /output/
+
+# Keep private source material and generation records outside the repository.
+/docs/*
+!/docs/catalog-source.md
+*.psd
+*.psb
