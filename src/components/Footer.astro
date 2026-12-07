@@ -1,24 +1,25 @@
 ---
-import { getCollection } from 'astro:content';
 import { site } from '../config/site';
-const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
-const firstProduct = products[0];
-const detailsLink = firstProduct ? `/products/${firstProduct.data.slug}/#details` : '/#collection';
 ---
 <footer class="site-footer page-shell">
-  <div class="footer-brand"><a href="/" aria-label="Таль — главная">Таль.</a></div>
+  <div class="footer-brand"><a href="/" aria-label="Таль — главная">Таль.</a><a class="footer-email" href={`mailto:${site.emails.support}`}>{site.emails.support}</a></div>
   <nav class="footer-catalog" aria-label="Каталог"><h2>Украшения</h2><a href="/#collection">Все украшения</a><a href="/?q=Кольцо#collection">Кольца</a><a href="/?q=Серьги#collection">Серьги</a><a href="/?q=Браслет#collection">Браслеты</a></nav>
-  <nav class="footer-information" aria-label="О бренде"><h2>Таль</h2><a href={detailsLink}>Материалы и уход</a>{site.orderContact && <a href={site.orderContact}>Связаться с нами</a>}</nav>
+  <nav class="footer-information" aria-label="О бренде"><h2>Таль</h2><a href="/about/">О Таль</a><a href="/contacts/">Контакты</a><a href="/delivery/">Доставка</a><a href="/returns/">Обмен и возврат</a><a href="/care/">Рекомендации по уходу</a>{site.orderContact && <a href={site.orderContact}>Связаться с нами</a>}</nav>
+  <nav class="footer-legal" aria-label="Правовая информация"><a href="/oferta/">Информация о каталоге</a><a href="/privat-policy/">Обработка персональных данных</a><a href="/cookie-policy/">Политика конфиденциальности</a></nav>
   <p class="copyright">© {new Date().getFullYear()} Таль</p>
 </footer>
 <style>
   .site-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 1rem; margin-top: 5rem; padding-block: 2rem 1rem; border-top: 1px solid var(--color-line); }
   .footer-brand { grid-column: 1 / -1; }
-  .footer-brand > a { font: 400 4.5rem / 1 var(--font-display); letter-spacing: -0.045em; text-decoration: none; }
+  .footer-brand > a:first-child { font: 400 4.5rem / 1 var(--font-display); letter-spacing: -0.045em; text-decoration: none; }
+  .footer-email { display: block; width: fit-content; margin-top: 1.5rem; font: 400 0.875rem / 1.4 var(--font-mono); text-decoration: none; overflow-wrap: anywhere; }
+  .footer-email:hover { text-decoration: underline; }
   nav { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
   nav h2 { margin-bottom: 0.5rem; font: italic 400 1.125rem / 1.2 var(--font-display); }
   nav a, .copyright { font: 400 0.875rem / 1.4 var(--font-mono); text-transform: uppercase; text-decoration: none; }
   nav a:hover { text-decoration: underline; }
-  .copyright { grid-column: 1 / -1; padding-top: 2rem; font-size: 0.75rem; }
-  @media (min-width: 750px) { .site-footer { grid-template-columns: 48% 26% 26%; gap: 3rem 0; padding-block: 3rem 1rem; } .footer-brand { grid-column: 1; } .footer-brand > a { font-size: 6rem; } }
+  .footer-legal { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 0.75rem 2rem; }
+  .footer-legal a { font-size: 0.75rem; }
+  .copyright { grid-column: 1 / -1; font-size: 0.75rem; }
+  @media (min-width: 750px) { .site-footer { grid-template-columns: 48% 26% 26%; gap: 3rem 0; padding-block: 3rem 1rem; } .footer-brand { grid-column: 1; } .footer-brand > a:first-child { font-size: 6rem; } }
 </style>

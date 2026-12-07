@@ -1,0 +1,29 @@
+---
+import InformationLayout from '../layouts/InformationLayout.astro';
+import { site } from '../config/site';
+---
+<InformationLayout title="Обработка персональных данных" description="Для чего Таль использует данные из обращений и как связаться с нами по вопросам их обработки.">
+  <section class="information-section" aria-labelledby="data-title">
+    <h2 id="data-title">Какие данные нужны</h2>
+    <div class="information-copy">
+      <p>При обращении в Таль по электронной почте или в мессенджере вы можете передать имя, контактные данные и информацию о покупке. Для доставки могут потребоваться имя получателя, телефон и адрес.</p>
+      <p>Эти сведения нужны, чтобы ответить на вопрос, согласовать заказ, доставку, обмен или возврат. Отправляйте только данные, необходимые для вашего обращения.</p>
+    </div>
+  </section>
+  <section class="information-section" aria-labelledby="processing-title">
+    <h2 id="processing-title">Как используем данные</h2>
+    <div class="information-copy">
+      <p>Данные используются для обработки обращения и исполнения заказа: их можно записывать, хранить, уточнять и удалять. Необходимые для доставки сведения могут передаваться выбранной службе доставки.</p>
+      <p>Срок хранения зависит от цели обработки и требований законодательства. Рекламные сообщения требуют отдельного согласия.</p>
+      <p>Просмотр этой страницы сам по себе не означает согласия на обработку данных или получение рекламы.</p>
+    </div>
+  </section>
+  <section class="information-section" aria-labelledby="withdrawal-title">
+    <h2 id="withdrawal-title">Ваши права</h2>
+    <div class="information-copy">
+      <p>Чтобы уточнить сведения об обработке, исправить данные, запросить удаление или отозвать ранее данное согласие, напишите нам. Обязательное по закону хранение может продолжаться и после отзыва согласия.</p>
+      <div class="contact-links"><a class="information-email" href={`mailto:${site.emails.support}`}>{site.emails.support}</a></div>
+      <p>Подробнее — в <a href="/cookie-policy/">политике конфиденциальности</a>.</p>
+    </div>
+  </section>
+</InformationLayout>

@@ -8,7 +8,7 @@ const isAbout = Astro.url.pathname.startsWith('/about');
   <div class="header-inner page-shell">
     <a class="wordmark" href="/" aria-label="Таль — главная">Таль.</a>
     <nav class="main-nav" aria-label="Основная навигация"><a href="/#collection" aria-current={isHome ? 'page' : undefined}>Каталог</a><a href="/about/" aria-current={isAbout ? 'page' : undefined}>О Таль</a></nav>
-    <div class="header-tools"><HeaderSearch /><button class="account-button" type="button" disabled aria-label="Вход — личный кабинет недоступен">Вход</button><button class="bag-button" type="button" disabled aria-label="Корзина недоступна">Корзина (0)</button><MobileMenu /></div>
+    <div class="header-tools"><HeaderSearch /><MobileMenu /></div>
   </div>
 </header>
 <style>
@@ -16,21 +16,16 @@ const isAbout = Astro.url.pathname.startsWith('/about');
   .header-inner { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 1rem; height: 100%; padding-top: 0.5rem; }
   .wordmark { width: fit-content; font: 400 2.75rem / 1 var(--font-display); letter-spacing: -0.045em; text-decoration: none; }
   .main-nav { display: flex; gap: 2rem; grid-column: 1; grid-row: 2; padding-bottom: 0.75rem; }
-  .main-nav a, .header-tools button { font: 400 0.875rem / 1.2 var(--font-mono); text-transform: uppercase; text-decoration: none; }
-  .main-nav a { display: flex; align-items: center; min-height: 2.75rem; }
+  .main-nav a { display: flex; align-items: center; min-height: 2.75rem; font: 400 0.875rem / 1.2 var(--font-mono); text-transform: uppercase; text-decoration: none; }
   .main-nav a[aria-current] { text-decoration: underline; }
   .header-tools { display: flex; align-items: center; justify-self: end; gap: 1rem; height: 2.75rem; }
-  .header-tools > button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; }
-  .header-tools > button:disabled { opacity: 1; }
-  .account-button { display: none; }
   .site-header:has(mobile-menu:defined) .main-nav { display: none; }
   @media (min-width: 900px) {
     .header-inner { display: block; padding-top: 0.5vw; }
     .wordmark { display: block; font-size: 4vw; line-height: 0.85; }
     .main-nav { position: absolute; left: 48.5%; top: 0.9vw; display: flex !important; gap: 2.25vw; padding: 0; }
-    .main-nav a, .header-tools button { align-items: flex-start; font-size: 0.95vw; }
+    .main-nav a { align-items: flex-start; font-size: 0.95vw; }
     .header-tools { position: absolute; right: 2.6vw; top: 0.9vw; align-items: flex-start; gap: 3.2vw; height: auto; }
-    .header-tools > button { display: flex; align-items: flex-start; }
   }
-  @media (max-width: 450px) { .header-tools { gap: 0.75rem; } .header-tools > button { font-size: 0.75rem; } }
+  @media (max-width: 450px) { .header-tools { gap: 0.75rem; } }
 </style>

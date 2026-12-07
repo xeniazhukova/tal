@@ -1,12 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CollectionCatalog from '../components/CollectionCatalog.astro';
-import { formatPrice } from '../lib/catalog';
-import earringsInDailyLife from '../assets/products/ring-relief-white-worn-v11-grey-knit.png';
 const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
-const styledProduct = products.find(({ id }) => id === 'tal-116')!.data;
 ---
 <BaseLayout>
   <section class="collection-intro page-shell" aria-labelledby="intro-title">
@@ -14,34 +10,12 @@ const styledProduct = products.find(({ id }) => id === 'tal-116')!.data;
     <p class="intro-description">«Я бы надела это с…» Так я выбираю украшения для Таль.</p>
   </section>
   <CollectionCatalog products={products.map(({ data }) => data)} />
-  <section id="styling" class="brand-story page-shell" aria-labelledby="brand-story-title">
-    <a class="brand-story-image" href={`/products/${styledProduct.slug}/`}>
-      <Image src={earringsInDailyLife} alt="Золотистые серьги-капли в образе с объёмным серым свитером, джинсами и собранными волосами" widths={[...new Set([480, 800, 1200].map(width => Math.min(width, earringsInDailyLife.width)))]} sizes="(min-width: 900px) 50vw, 100vw" loading="lazy" />
-    </a>
-    <div class="brand-story-copy">
-      <h2 id="brand-story-title">Я бы надела это с…</h2>
-      <p>С объёмным серым свитером, прямыми джинсами и собранными волосами. Мне нравится, как гладкие золотистые капли ловят свет рядом с мягким трикотажем.</p>
-      <p class="styled-product"><span>{styledProduct.name}</span><span>{formatPrice(styledProduct.price, styledProduct.currency)}</span></p>
-      <a class="text-link" href={`/products/${styledProduct.slug}/`}>Посмотреть серьги →</a>
-    </div>
-  </section>
 </BaseLayout>
 <style>
   .collection-intro { --page-gutter: 0.625rem; padding-top: 8.5rem; padding-bottom: 1.75rem; }
   h1 { font: 400 1.5rem / 1.2 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; }
   .intro-description { max-width: 40rem; margin-top: 1.25rem; font: 400 1.125rem / 1.3 var(--font-display); text-wrap: pretty; }
-  .brand-story { display: grid; gap: 2rem; margin-top: 3rem; }
-  .brand-story-image { display: block; background: var(--color-image); }
-  .brand-story-image :global(img) { width: 100%; height: auto; }
-  .brand-story-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 1.25rem 1.5rem; }
-  h2 { font: 400 clamp(2rem, 3.5vw, 4rem) / 1.1 var(--font-display); letter-spacing: -0.02em; }
-  .brand-story-copy p { max-width: 30rem; margin-top: 1.5rem; line-height: 1.5; }
-  .brand-story-copy .styled-product { display: flex; flex-direction: column; gap: 0.375rem; margin-top: 2rem; font-size: 0.875rem; }
-  .brand-story-copy a { margin-top: 2rem; min-height: 2.75rem; display: inline-flex; align-items: center; font-size: 0.875rem; }
   @media (min-width: 900px) {
     .collection-intro { padding-top: calc(13rem - var(--header-height)); }
-    .brand-story { grid-template-columns: 1fr 1fr; gap: var(--grid-gap); margin-top: 5rem; }
-    .brand-story-copy { padding: 3rem 4.3vw; }
-    .brand-story-copy p { font-size: clamp(1rem, 1.1vw, 1.25rem); }
   }
 </style>

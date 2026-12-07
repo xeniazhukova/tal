@@ -1,24 +1,54 @@
 import { test, expect, products, expectAccessible, expectImagesLoaded, expectNoOverflow } from './fixtures';
 import { site } from '../../src/config/site';
 
-test('about page, footer links and unavailable services work as configured', async ({ page }) => {
+const informationPages = [
+  { path: '/contacts/', title: 'Контакты' },
+  { path: '/delivery/', title: 'Доставка' },
+  { path: '/returns/', title: 'Обмен и возврат' },
+  { path: '/care/', title: 'Рекомендации по уходу' },
+  { path: '/oferta/', title: 'Информация о каталоге' },
+  { path: '/privat-policy/', title: 'Обработка персональных данных' },
+  { path: '/cookie-policy/', title: 'Политика конфиденциальности' },
+];
+
+test('about page, header and footer links work as configured', async ({ page }) => {
   await page.goto('/about/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('О Таль');
   await expect(page.locator('.about-copy h1')).toHaveCount(0);
   await expect(page.locator('.header-inner .main-nav').getByRole('link', { name: 'О Таль', includeHidden: true })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('button', { name: 'Корзина недоступна' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Вход — личный кабинет недоступен', includeHidden: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Корзина/, includeHidden: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Вход/, includeHidden: true })).toHaveCount(0);
   await expect(page.locator('#contacts')).toHaveCount(site.orderContact ? 1 : 0);
   await expect(page.locator('a[href=""]')).toHaveCount(0);
   await expectImagesLoaded(page);
   await expectNoOverflow(page);
   await expectAccessible(page);
-  await page.getByRole('contentinfo').getByRole('link', { name: 'Материалы и уход' }).click();
-  await expect(page.locator('#details')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Материалы и уход' })).toHaveCount(0);
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: site.emails.support })).toHaveAttribute('href', `mailto:${site.emails.support}`);
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Контакты', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Контакты');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Браслеты', exact: true }).click();
   await expect(page.locator('[data-query-label]')).toHaveText('Поиск: Браслет');
   await expect(page.locator('[data-product-grid] article:visible')).toHaveCount(products.filter((product) => product.category === 'Браслет').length);
 });
+
+for (const { path, title } of informationPages) {
+  test(`footer opens information page: ${path}`, async ({ page }) => {
+    await page.goto('/about/');
+    await page.getByRole('contentinfo').getByRole('link', { name: title, exact: true }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.locator('a[href=""], a[href="#"]')).toHaveCount(0);
+    await expect(page.locator('a[href*="vivalavika"]')).toHaveCount(0);
+    const main = page.getByRole('main');
+    await expect(main.getByRole('link', { name: 'Написать в мессенджер', exact: false })).toHaveCount(site.orderContact && ['/contacts/', '/returns/'].includes(path) ? 1 : 0);
+    if (['/contacts/', '/returns/', '/privat-policy/', '/cookie-policy/'].includes(path)) {
+      await expect(main.getByRole('link', { name: site.emails.support })).toHaveAttribute('href', `mailto:${site.emails.support}`);
+    }
+    await expectNoOverflow(page);
+    await expectAccessible(page);
+  });
+}
 
 test('mobile menu opens, keeps background controls inert, cancels and navigates to a category', async ({ page, browserName }) => {
   test.skip(page.viewportSize()!.width >= 900, 'Mobile navigation is hidden on desktop');
@@ -92,14 +122,14 @@ test('robots, sitemap and favicon match build configuration', async ({ request }
   expect(sitemap.headers()['content-type']).toMatch(/^(application|text)\/xml(?:;|$)/);
   const xml = await sitemap.text();
   const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-  expect(locations.sort()).toEqual(siteUrl ? ['/', '/about/', ...products.map((product) => `/products/${product.slug}/`)].map((path) => new URL(path, siteUrl).href).sort() : []);
+  expect(locations.sort()).toEqual(siteUrl ? ['/', '/about/', ...informationPages.map(({ path }) => path), ...products.map((product) => `/products/${product.slug}/`)].map((path) => new URL(path, siteUrl).href).sort() : []);
   expect(xml).not.toContain('/404');
   const favicon = await request.get('/favicon.svg');
   expect(favicon.status()).toBe(200);
   expect(favicon.headers()['content-type']).toContain('image/svg+xml');
 });
 
-for (const path of ['/', '/about/', `/products/${products[0]!.slug}/`]) {
+for (const path of ['/', '/about/', ...informationPages.map(({ path }) => path), `/products/${products[0]!.slug}/`]) {
   test(`metadata respects SITE_URL: ${path}`, async ({ page, request }) => {
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
@@ -123,7 +153,7 @@ for (const path of ['/', '/about/', `/products/${products[0]!.slug}/`]) {
 test('small screens and zoom-sized viewports keep content inside the page', async ({ page }) => {
   for (const width of [320, 768, 900, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/about/', `/products/${products[0]!.slug}/`]) {
+    for (const path of ['/', '/about/', ...informationPages.map(({ path }) => path), `/products/${products[0]!.slug}/`]) {
       await page.goto(path);
       await expectNoOverflow(page);
     }

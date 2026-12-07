@@ -1,0 +1,38 @@
+---
+import InformationLayout from '../layouts/InformationLayout.astro';
+import { site } from '../config/site';
+---
+<InformationLayout title="Обмен и возврат" description="Условия обмена и возврата украшений Таль, гарантийные сроки и помощь с оформлением возврата." intro="Мы хотим, чтобы вы были довольны покупкой. Если что-то пошло не так — вот как мы решаем вопросы.">
+  <section class="information-section" aria-labelledby="return-timing-title">
+    <h2 id="return-timing-title">Сроки возврата</h2>
+    <div class="information-copy">
+      <p>Срок возврата: в течение <strong>7 дней</strong>, не считая дня получения заказа.</p>
+      <p>Гарантийный срок на бижутерные изделия: <strong>21 день</strong> со дня продажи или получения заказа.</p>
+    </div>
+  </section>
+  <section class="information-section" aria-labelledby="return-conditions-title">
+    <h2 id="return-conditions-title">Условия возврата</h2>
+    <div class="information-copy">
+      <p>Принять украшение обратно мы сможем, если:</p>
+      <ul class="return-conditions">
+        <li>Украшение не носили и оно в первоначальном виде — нет следов носки, упаковка цела.</li>
+        <li>Прошло не больше 7 дней с момента получения или покупки.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="information-section" aria-labelledby="defect-title">
+    <h2 id="defect-title">Обнаружили брак?</h2>
+    <div class="information-copy"><p>Напишите менеджеру — разберёмся. Если дефект заводской, доставку для возврата оплачиваем мы.</p></div>
+  </section>
+  <section class="information-section" aria-labelledby="return-process-title">
+    <h2 id="return-process-title">Как оформить возврат?</h2>
+    <div class="information-copy">
+      <p>Свяжитесь с менеджером любым удобным способом — он подскажет, как передать товар и когда ждать деньги.</p>
+      <div class="contact-links">
+        {site.orderContact && <a class="text-link" href={site.orderContact}>Написать в мессенджер ↗</a>}
+        <a class="information-email" href={`mailto:${site.emails.support}`}>{site.emails.support}</a>
+      </div>
+    </div>
+  </section>
+</InformationLayout>
+<style>.return-conditions { margin-top: 1.25rem; }</style>

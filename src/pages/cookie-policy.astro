@@ -1,0 +1,35 @@
+---
+import InformationLayout from '../layouts/InformationLayout.astro';
+import { site } from '../config/site';
+---
+<InformationLayout title="Политика конфиденциальности" description="Персональные данные, cookies и конфиденциальность при использовании сайта Таль.">
+  <section class="information-section" aria-labelledby="privacy-title">
+    <h2 id="privacy-title">Конфиденциальность</h2>
+    <div class="information-copy">
+      <p>Таль использует сведения из ваших обращений для связи с вами и решения вопросов о покупке. Доступ к ним необходим только тем, кто обрабатывает обращение или участвует в исполнении заказа.</p>
+      <p>Мы не публикуем личную переписку и контактные данные. Передача сведений службе доставки ограничивается данными, необходимыми для отправки заказа; передача государственным органам возможна в предусмотренных законом случаях.</p>
+    </div>
+  </section>
+  <section class="information-section" aria-labelledby="cookies-title">
+    <h2 id="cookies-title">Cookies и работа сайта</h2>
+    <div class="information-copy">
+      <p>Cookies — небольшие записи, которые сайт может сохранять в браузере. В текущей версии витрина Таль не устанавливает собственные cookies и не использует рекламные или аналитические трекеры.</p>
+      <p>Поиск, фильтры и сортировка сохраняются в адресе страницы. Шрифты загружаются с сайта, без обращения к внешним шрифтовым сервисам.</p>
+      <p>Вы можете запретить cookies или удалить их в настройках браузера. Каталог и страницы украшений доступны без них.</p>
+    </div>
+  </section>
+  <section class="information-section" aria-labelledby="external-title">
+    <h2 id="external-title">Внешние сервисы</h2>
+    <div class="information-copy">
+      <p>При переходе в почтовый сервис или мессенджер действуют правила соответствующего сервиса. Сведения, передаваемые при подключении к серверу сайта, могут обрабатываться провайдером хостинга для работы и защиты сервера.</p>
+    </div>
+  </section>
+  <section class="information-section" aria-labelledby="privacy-contact-title">
+    <h2 id="privacy-contact-title">Вопросы о данных</h2>
+    <div class="information-copy">
+      <p>Для вопросов об использовании, уточнении или удалении данных свяжитесь с нами.</p>
+      <div class="contact-links"><a class="information-email" href={`mailto:${site.emails.support}`}>{site.emails.support}</a></div>
+      <p>Также ознакомьтесь с разделом <a href="/privat-policy/">«Обработка персональных данных»</a>.</p>
+    </div>
+  </section>
+</InformationLayout>
