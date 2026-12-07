@@ -5,7 +5,7 @@ import { site } from '../config/site';
   <div class="footer-brand"><a href="/" aria-label="Таль — главная">Таль.</a><a class="footer-email" href={`mailto:${site.emails.support}`}>{site.emails.support}</a></div>
   <nav class="footer-catalog" aria-label="Каталог"><h2>Украшения</h2><a href="/#collection">Все украшения</a><a href="/?q=Кольцо#collection">Кольца</a><a href="/?q=Серьги#collection">Серьги</a><a href="/?q=Браслет#collection">Браслеты</a></nav>
   <nav class="footer-information" aria-label="О бренде"><h2>Таль</h2><a href="/about/">О Таль</a><a href="/contacts/">Контакты</a><a href="/delivery/">Доставка</a><a href="/returns/">Обмен и возврат</a><a href="/care/">Рекомендации по уходу</a>{site.orderContact && <a href={site.orderContact}>Связаться с нами</a>}</nav>
-  <nav class="footer-legal" aria-label="Правовая информация"><a href="/oferta/">Информация о каталоге</a><a href="/privat-policy/">Обработка персональных данных</a><a href="/cookie-policy/">Политика конфиденциальности</a></nav>
+  <nav class="footer-legal" aria-label="Правовая информация"><a href="/oferta/">Информация о каталоге</a><a href="/cookie-policy/">Политика конфиденциальности</a></nav>
   <p class="copyright">© {new Date().getFullYear()} Таль</p>
 </footer>
 <style>

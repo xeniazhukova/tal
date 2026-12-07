@@ -7,7 +7,6 @@ const informationPages = [
   { path: '/returns/', title: 'Обмен и возврат' },
   { path: '/care/', title: 'Рекомендации по уходу' },
   { path: '/oferta/', title: 'Информация о каталоге' },
-  { path: '/privat-policy/', title: 'Обработка персональных данных' },
   { path: '/cookie-policy/', title: 'Политика конфиденциальности' },
 ];
 
@@ -42,13 +41,22 @@ for (const { path, title } of informationPages) {
     await expect(page.locator('a[href*="vivalavika"]')).toHaveCount(0);
     const main = page.getByRole('main');
     await expect(main.getByRole('link', { name: 'Написать в мессенджер', exact: false })).toHaveCount(site.orderContact && ['/contacts/', '/returns/'].includes(path) ? 1 : 0);
-    if (['/contacts/', '/returns/', '/privat-policy/', '/cookie-policy/'].includes(path)) {
+    if (['/contacts/', '/returns/', '/cookie-policy/'].includes(path)) {
       await expect(main.getByRole('link', { name: site.emails.support })).toHaveAttribute('href', `mailto:${site.emails.support}`);
     }
     await expectNoOverflow(page);
     await expectAccessible(page);
   });
 }
+
+test('former data policy redirects to the shared privacy policy', async ({ page }) => {
+  await page.goto('/privat-policy/');
+  await expect(page).toHaveURL('/cookie-policy/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Политика конфиденциальности');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.locator('a[href="/privat-policy/"]')).toHaveCount(0);
+  await expect(footer.getByRole('link', { name: 'Политика конфиденциальности', exact: true })).toHaveCount(1);
+});
 
 test('mobile menu opens, keeps background controls inert, cancels and navigates to a category', async ({ page, browserName }) => {
   test.skip(page.viewportSize()!.width >= 900, 'Mobile navigation is hidden on desktop');
