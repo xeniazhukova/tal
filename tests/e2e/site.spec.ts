@@ -153,6 +153,7 @@ test('robots, sitemap and favicon match build configuration', async ({ request }
 for (const path of ['/', '/about/', ...informationPages.map(({ path }) => path), ...categories.map(({ slug }) => `/${slug}/`), `/products/${products[0]!.slug}/`]) {
   test(`metadata respects SITE_URL: ${path}`, async ({ page, request }) => {
     await page.goto(path);
+    await expect(page.locator('script:not([src]):not([type="application/ld+json"])'), 'CSP requires executable scripts to be external files').toHaveCount(0);
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S+/);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', await page.title());

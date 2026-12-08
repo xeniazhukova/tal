@@ -7,5 +7,7 @@ export default defineConfig({
   output: 'static',
   redirects: { '/privat-policy/': '/cookie-policy/' },
   image: { responsiveStyles: true },
+  // Serve bundled assets as files so CSP can reject inline JavaScript.
+  vite: { build: { assetsInlineLimit: 0 } },
   trailingSlash: 'always',
 });
