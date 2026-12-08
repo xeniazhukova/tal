@@ -1,11 +1,12 @@
 ---
 import { site } from '../config/site';
+import { categories } from '../config/categories';
 ---
 <mobile-menu>
   <button class="menu-trigger" type="button" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="mobile-navigation" aria-expanded="false" data-menu-trigger>Меню</button>
   <dialog id="mobile-navigation" aria-label="Навигация по сайту">
     <div class="drawer-heading"><form method="dialog"><button class="close-button" aria-label="Закрыть меню" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button></form></div>
-    <nav aria-label="Навигация"><a href="/#collection">Все украшения</a><a href="/?q=Кольцо#collection">Кольца</a><a href="/?q=Серьги#collection">Серьги</a><a href="/?q=Браслет#collection">Браслеты</a><a href="/about/">О Таль</a></nav>
+    <nav aria-label="Навигация"><a href="/#collection">Все украшения</a>{categories.map((category) => <a href={`/${category.slug}/`}>{category.name}</a>)}<a href="/about/">О Таль</a></nav>
     {site.orderContact && <a class="menu-contact" href={site.orderContact}>Связаться с нами</a>}
   </dialog>
 </mobile-menu>

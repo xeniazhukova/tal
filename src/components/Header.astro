@@ -1,7 +1,8 @@
 ---
 import MobileMenu from './MobileMenu.astro';
 import HeaderSearch from './HeaderSearch.astro';
-const isHome = Astro.url.pathname === '/';
+import { categories } from '../config/categories';
+const isHome = Astro.url.pathname === '/' || categories.some(({ slug }) => Astro.url.pathname === `/${slug}/`);
 const isAbout = Astro.url.pathname.startsWith('/about');
 ---
 <header class="site-header">

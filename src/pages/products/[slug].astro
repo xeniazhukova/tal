@@ -5,8 +5,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductGallery from '../../components/ProductGallery.astro';
 import ProductOrder from '../../components/ProductOrder.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { formatPrice, type Product } from '../../lib/catalog';
+import { formatPrice, isAvailable, type Product } from '../../lib/catalog';
 import { productImage } from '../../lib/images';
+import { categories } from '../../config/categories';
+import { site } from '../../config/site';
 
 export const getStaticPaths = (async () => {
   const products = await getCollection('products');
@@ -18,10 +20,49 @@ const { product } = Astro.props;
 const selectedVariant = product.variants.find((variant) => variant.available);
 const hasSizing = Boolean(product.sizing) || product.variants.length > 1;
 const others = (await getCollection('products')).filter((entry) => entry.data.id !== product.id).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+const category = categories.find((entry) => entry.productCategories.includes(product.category));
+const cover = productImage(product.images[0]!.src);
+const socialImage = `/social/products/${product.slug}.jpg?${new URLSearchParams({ v: cover.src })}`;
+const productUrl = new URL(`/products/${product.slug}/`, Astro.site).href;
+const structuredData = [
+  ...(site.orderContact ? [{
+    '@type': 'Product',
+    '@id': `${productUrl}#product`,
+    name: `${product.name} · ${product.color}`,
+    description: product.description,
+    image: [new URL(socialImage, Astro.site).href],
+    url: productUrl,
+    sku: product.id,
+    category: product.category,
+    color: product.color,
+    material: product.materials,
+    offers: {
+      '@type': 'Offer',
+      url: productUrl,
+      price: (product.price / 100).toFixed(2),
+      priceCurrency: product.currency,
+      availability: `https://schema.org/${isAvailable(product) ? 'InStock' : 'OutOfStock'}`,
+      seller: { '@id': new URL('/#organization', Astro.site).href },
+    },
+  }] : []),
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Все украшения', item: new URL('/', Astro.site).href },
+      ...(category ? [{ '@type': 'ListItem', position: 2, name: category.name, item: new URL(`/${category.slug}/`, Astro.site).href }] : []),
+      { '@type': 'ListItem', position: category ? 3 : 2, name: product.name, item: productUrl },
+    ],
+  },
+];
 ---
 
-<BaseLayout title={`${product.name} · ${product.color}`} description={product.description} image={productImage(product.images[0]!.src)}>
+<BaseLayout title={`${product.name} · ${product.color}`} description={product.description} image={socialImage} imageAlt={product.images[0]!.alt} structuredData={structuredData}>
   <div class="product-page page-shell">
+    <nav class="breadcrumbs" aria-label="Путь к украшению">
+      <a href="/">Все украшения</a><span aria-hidden="true">/</span>
+      {category && <><a href={`/${category.slug}/`}>{category.name}</a><span aria-hidden="true">/</span></>}
+      <span aria-current="page">{product.name}</span>
+    </nav>
     <div class="product-layout">
       <ProductGallery product={product} />
       <section class="product-info" aria-labelledby="product-title">
@@ -48,6 +89,8 @@ const others = (await getCollection('products')).filter((entry) => entry.data.id
 </BaseLayout>
 <style>
   .product-page { padding-top: 0; }
+  .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 1rem 0.75rem; font: 400 0.75rem / 1.4 var(--font-mono); }
+  .breadcrumbs a { min-height: 1.5rem; display: inline-flex; align-items: center; }
   .product-layout { --product-panel-height: max(calc(100svh - var(--header-height) - 1rem), 52vw); display: grid; grid-template-columns: 46.5% minmax(0, 1fr); align-items: start; gap: 2vw; }
   .product-info { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: var(--product-panel-height); padding: 2vw 2vw 1.3vw 0; }
   h1 { font: 400 clamp(1.75rem, 2.3vw, 2.75rem) / 1.1 var(--font-display); }

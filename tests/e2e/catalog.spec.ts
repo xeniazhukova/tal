@@ -1,5 +1,22 @@
 import { test, expect, products, ordered, expectAccessible, expectImagesLoaded, expectNoOverflow } from './fixtures';
 
+test('initial catalog keeps server-rendered product images attached', async ({ page }) => {
+  await page.addInitScript(() => {
+    const removed: (string | null)[] = [];
+    Reflect.set(window, '__talRemovedInitialCards', removed);
+    new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.removedNodes) {
+          if (node instanceof Element && node.matches('[data-product-id]')) removed.push(node.getAttribute('data-product-id'));
+        }
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/');
+  await page.waitForFunction(() => customElements.get('catalog-collection'));
+  expect(await page.evaluate(() => Reflect.get(window, '__talRemovedInitialCards'))).toEqual([]);
+});
+
 test('catalog renders all products, correct prices, links and responsive columns', async ({ page }) => {
   await page.goto('/');
   const cards = page.locator('[data-product-grid] [data-product-id]');

@@ -1,5 +1,8 @@
 import { test, expect, products, expectAccessible, expectImagesLoaded, expectNoOverflow } from './fixtures';
 import { site } from '../../src/config/site';
+import { categories } from '../../src/config/categories';
+
+const siteUrl = process.env.TEST_SITE_URL || 'https://talstudio.cc';
 
 const informationPages = [
   { path: '/contacts/', title: 'Контакты' },
@@ -27,7 +30,8 @@ test('about page, header and footer links work as configured', async ({ page }) 
   await page.getByRole('contentinfo').getByRole('link', { name: 'Контакты', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Контакты');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Браслеты', exact: true }).click();
-  await expect(page.locator('[data-query-label]')).toHaveText('Поиск: Браслет');
+  await expect(page).toHaveURL('/bracelets/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Браслеты');
   await expect(page.locator('[data-product-grid] article:visible')).toHaveCount(products.filter((product) => product.category === 'Браслет').length);
 });
 
@@ -82,7 +86,8 @@ test('mobile menu opens, keeps background controls inert, cancels and navigates 
   await trigger.click();
   await dialog.getByRole('link', { name: 'Серьги', exact: true }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator('[data-query-label]')).toHaveText('Поиск: Серьги');
+  await expect(page).toHaveURL('/earrings/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Серьги');
   const earrings = products.filter((product) => ['Серьги', 'Моносерьга', 'Клипса'].includes(product.category));
   await expect(page.locator('[data-product-grid] article:visible')).toHaveCount(earrings.length);
 });
@@ -123,21 +128,29 @@ test('robots, sitemap and favicon match build configuration', async ({ request }
   expect(robots.status()).toBe(200);
   expect(robots.headers()['content-type']).toContain('text/plain');
   expect(await robots.text()).toContain(site.demo ? 'Disallow: /' : 'Allow: /');
-  const siteUrl = process.env.TEST_SITE_URL ?? '';
-  expect((await robots.text()).includes('Sitemap:')).toBe(Boolean(siteUrl) && !site.demo);
+  expect((await robots.text()).includes(`Sitemap: ${new URL('/sitemap.xml', siteUrl)}`)).toBe(!site.demo);
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.status()).toBe(200);
   expect(sitemap.headers()['content-type']).toMatch(/^(application|text)\/xml(?:;|$)/);
   const xml = await sitemap.text();
   const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-  expect(locations.sort()).toEqual(siteUrl ? ['/', '/about/', ...informationPages.map(({ path }) => path), ...products.map((product) => `/products/${product.slug}/`)].map((path) => new URL(path, siteUrl).href).sort() : []);
+  expect(locations.sort()).toEqual(site.demo ? [] : ['/', '/about/', ...informationPages.map(({ path }) => path), ...categories.map(({ slug }) => `/${slug}/`), ...products.map((product) => `/products/${product.slug}/`)].map((path) => new URL(path, siteUrl).href).sort());
   expect(xml).not.toContain('/404');
   const favicon = await request.get('/favicon.svg');
   expect(favicon.status()).toBe(200);
   expect(favicon.headers()['content-type']).toContain('image/svg+xml');
+  for (const [path, width, height] of [['/favicon-32.png', 32, 32], ['/apple-touch-icon.png', 180, 180], ['/images/tal-logo.png', 512, 512], ['/images/tal-social.png', 1200, 630]] as const) {
+    const image = await request.get(path);
+    expect(image.status()).toBe(200);
+    expect(image.headers()['content-type']).toContain('image/png');
+    const body = await image.body();
+    expect(body.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(body.readUInt32BE(16)).toBe(width);
+    expect(body.readUInt32BE(20)).toBe(height);
+  }
 });
 
-for (const path of ['/', '/about/', ...informationPages.map(({ path }) => path), `/products/${products[0]!.slug}/`]) {
+for (const path of ['/', '/about/', ...informationPages.map(({ path }) => path), ...categories.map(({ slug }) => `/${slug}/`), `/products/${products[0]!.slug}/`]) {
   test(`metadata respects SITE_URL: ${path}`, async ({ page, request }) => {
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
@@ -145,18 +158,38 @@ for (const path of ['/', '/about/', ...informationPages.map(({ path }) => path),
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', await page.title());
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', (await page.locator('meta[name="description"]').getAttribute('content'))!);
     await expect(page.locator('meta[name="robots"]')).toHaveCount(site.demo ? 1 : 0);
-    const siteUrl = process.env.TEST_SITE_URL ?? '';
-    if (siteUrl) {
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new URL(path, siteUrl).href);
-      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', new URL(path, siteUrl).href);
-      const image = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!);
-      expect(image.origin).toBe(new URL(siteUrl).origin);
-      expect((await request.get(image.pathname)).status()).toBe(200);
-    } else {
-      await expect(page.locator('link[rel="canonical"], meta[property="og:url"], meta[property="og:image"], link[rel="sitemap"]')).toHaveCount(0);
-    }
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new URL(path, siteUrl).href);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', new URL(path, siteUrl).href);
+    const image = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!);
+    expect(image.origin).toBe(new URL(siteUrl).origin);
+    const imageResponse = await request.get(image.pathname + image.search);
+    expect(imageResponse.status()).toBe(200);
+    expect(imageResponse.headers()['content-type']).toMatch(/^image\/(png|jpeg)/);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', image.href);
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /\S+/);
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', /^\d+$/);
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', /^\d+$/);
+    if (!path.startsWith('/products/')) expect(image.pathname).toBe('/images/tal-social.png');
+    const schema = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+    expect(schema['@context']).toBe('https://schema.org');
+    const organization = schema['@graph'].find((node: { '@type': string }) => node['@type'] === 'Organization');
+    expect(organization.name).toBe(site.name);
+    expect(organization.logo.url).toBe(new URL('/images/tal-logo.png', siteUrl).href);
   });
 }
+
+test('filter URLs canonicalize to their collection and category search reaches the whole catalog', async ({ page }) => {
+  for (const path of ['/', '/rings/']) {
+    await page.goto(`${path}?q=кольцо&sort=price-desc`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new URL(path, siteUrl).href);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', new URL(path, siteUrl).href);
+  }
+  await page.locator('header-search summary').click();
+  await page.getByRole('searchbox').fill('браслет');
+  await page.getByRole('searchbox').press('Enter');
+  await expect(page).toHaveURL(/\/\?q=.*#collection$/);
+  await expect(page.locator('[data-product-grid] article:visible')).toHaveCount(products.filter((product) => product.category === 'Браслет').length);
+});
 
 test('small screens and zoom-sized viewports keep content inside the page', async ({ page }) => {
   for (const width of [320, 768, 900, 1440]) {

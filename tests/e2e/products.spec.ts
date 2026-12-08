@@ -1,5 +1,6 @@
 import { test, expect, products, expectAccessible, expectImagesLoaded, expectNoOverflow } from './fixtures';
 import { site } from '../../src/config/site';
+import { categories } from '../../src/config/categories';
 
 for (const product of products) {
   test(`${product.id}: details, photos, sizes, care, order state and accessibility`, async ({ page }) => {
@@ -11,6 +12,32 @@ for (const product of products) {
     await expect(page.locator('.product-specification')).toContainText(product.materials);
     await expect(page.locator('.product-specification')).toContainText(`Артикул: ${product.id}`);
     await expect(page.locator('.product-price')).toHaveText(new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(product.price / 100));
+    const schema = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+    const productData = schema['@graph'].find((node: { '@type': string }) => node['@type'] === 'Product');
+    if (site.orderContact) {
+      expect(productData.sku).toBe(product.id);
+      expect(productData.description).toBe(product.description);
+      expect(productData.color).toBe(product.color);
+      expect(productData.material).toBe(product.materials);
+      expect(productData.image).toEqual([await page.locator('meta[property="og:image"]').getAttribute('content')]);
+      expect(productData.offers.price).toBe((product.price / 100).toFixed(2));
+      expect(productData.offers.priceCurrency).toBe(product.currency);
+      expect(productData.offers.availability).toBe(`https://schema.org/${product.variants.some((variant) => variant.available) ? 'InStock' : 'OutOfStock'}`);
+    } else {
+      expect(productData).toBeUndefined();
+    }
+    const imageUrl = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!);
+    expect(imageUrl.pathname).toBe(`/social/products/${product.slug}.jpg`);
+    expect(imageUrl.searchParams.get('v')).toMatch(/\S+/);
+    const dimensions = await page.evaluate(async (src) => {
+      const image = new Image(); image.src = src; await image.decode();
+      return [image.naturalWidth, image.naturalHeight];
+    }, imageUrl.pathname + imageUrl.search);
+    expect(dimensions).toEqual([1200, 630]);
+    const breadcrumbs = schema['@graph'].find((node: { '@type': string }) => node['@type'] === 'BreadcrumbList').itemListElement;
+    expect(breadcrumbs.at(-1).item).toBe(await page.locator('link[rel="canonical"]').getAttribute('href'));
+    const category = categories.find((entry) => entry.productCategories.includes(product.category));
+    if (category) await expect(page.getByRole('navigation', { name: 'Путь к украшению' }).getByRole('link', { name: category.name })).toHaveAttribute('href', `/${category.slug}/`);
 
     const thumbnails = page.locator('[data-thumbnail]');
     await expect(thumbnails).toHaveCount(product.images.length > 1 ? product.images.length : 0);

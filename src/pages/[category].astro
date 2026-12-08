@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CollectionCatalog from '../components/CollectionCatalog.astro';
+import CollectionIntro from '../components/CollectionIntro.astro';
+import { categories } from '../config/categories';
+
+export const getStaticPaths = (() => categories.map((category) => ({ params: { category: category.slug }, props: { category } }))) satisfies GetStaticPaths;
+
+interface Props { category: (typeof categories)[number]; }
+const { category } = Astro.props;
+const products = (await getCollection('products'))
+  .filter(({ data }) => category.productCategories.includes(data.category))
+  .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Все украшения', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: category.name, item: new URL(`/${category.slug}/`, Astro.site).href },
+  ],
+};
+---
+<BaseLayout title={category.name} description={category.description} structuredData={[breadcrumbs]}>
+  <CollectionIntro title={category.name} description={category.description} />
+  <CollectionCatalog products={products.map(({ data }) => data)} />
+</BaseLayout>

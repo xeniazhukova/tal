@@ -1,10 +1,11 @@
 export const site = {
   name: 'Таль',
-  description: 'Таль — украшения, которые хочется носить. «Я бы надела это с…» Так я выбираю украшения для Таль.',
+  title: 'Таль — кольца, серьги и браслеты',
+  description: 'Кольца, серьги и браслеты в личном отборе основательницы Таль. Украшения с эмалью, прозрачными вставками и выразительной формой.',
   // Add an https://t.me/... or mailto:... address to enable ordering and messenger links.
   orderContact: '',
   emails: {
     support: 'support@talstudio.cc',
   },
-  demo: true,
+  demo: false,
 };

@@ -3,7 +3,7 @@ import type { Product } from '../lib/catalog';
 import ProductCard from './ProductCard.astro';
 interface Props { products: Product[]; }
 const { products } = Astro.props;
-const maxPrice = Math.ceil(Math.max(...products.map((product) => product.price)) / 100);
+const maxPrice = Math.ceil(Math.max(0, ...products.map((product) => product.price)) / 100);
 ---
 
 <catalog-collection id="collection" class="page-shell" data-products={JSON.stringify(products)} aria-labelledby="collection-title">
@@ -69,7 +69,11 @@ const maxPrice = Math.ceil(Math.max(...products.map((product) => product.price))
         const visible = filterCollection(products, { query, availability: selectedAvailability, minPrice: min, maxPrice: max, sort: sortInput.value });
         const visibleIds = new Set(visible.map((product) => product.id));
         cards.forEach((card, id) => { card.hidden = !id || !visibleIds.has(id); });
-        visible.forEach((product) => { const card = cards.get(product.id); if (card) grid.append(card); });
+        // Keep initial images attached: unnecessary moves can delay their LCP paint.
+        visible.forEach((product, index) => {
+          const card = cards.get(product.id);
+          if (card && card !== grid.children[index]) grid.insertBefore(card, grid.children[index] ?? null);
+        });
         const count = this.querySelector('[data-count]');
         if (count) count.textContent = `Украшений: ${visible.length}`;
         this.querySelector<HTMLElement>('[data-empty]')!.hidden = visible.length > 0;

@@ -22,7 +22,7 @@
       document.addEventListener('click', (event) => { if (event.target instanceof Node && !this.contains(event.target)) details.open = false; });
       form.addEventListener('submit', (event) => {
         const collection = document.querySelector('catalog-collection:defined');
-        if (!collection) return;
+        if (!collection || location.pathname !== '/') return;
         event.preventDefault();
         collection.dispatchEvent(new CustomEvent('catalog-search', { detail: input.value }));
         close();

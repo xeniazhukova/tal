@@ -1,9 +1,9 @@
 import { defineConfig } from 'astro/config';
 
-const site = process.env.SITE_URL;
+const site = process.env.SITE_URL?.trim() || 'https://talstudio.cc';
 
 export default defineConfig({
-  ...(site ? { site } : {}),
+  site,
   output: 'static',
   redirects: { '/privat-policy/': '/cookie-policy/' },
   image: { responsiveStyles: true },
