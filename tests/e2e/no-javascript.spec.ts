@@ -3,6 +3,17 @@ import { categories } from '../../src/config/categories';
 
 test.use({ javaScriptEnabled: false });
 
+test('analytics and consent controls stay disabled without JavaScript', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => { if (request.url().startsWith('https://mc.yandex.ru/')) requests.push(request.url()); });
+  await page.goto('/');
+  await expect(page.locator('noscript img')).toHaveCount(0);
+  await expect(page.locator('[data-cookie-banner]')).toBeHidden();
+  await expect(page.locator('[data-cookie-settings]')).toBeHidden();
+  await expect(page.locator('[data-cookie-preferences]')).toBeHidden();
+  expect(requests).toEqual([]);
+});
+
 for (const category of categories) {
   test(`category is rendered without JavaScript: ${category.slug}`, async ({ page }) => {
     const response = await page.goto(`/${category.slug}/`);

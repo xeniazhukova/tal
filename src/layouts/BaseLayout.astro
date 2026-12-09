@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CookieConsent from '../components/CookieConsent.astro';
 import { site } from '../config/site';
 import '../styles/global.css';
 
@@ -31,6 +32,7 @@ const schema = Astro.site && !noindex ? {
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
+    <script is:inline src="/metrika.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fcfaf7" />
     <title>{pageTitle}</title>
@@ -65,6 +67,7 @@ const schema = Astro.site && !noindex ? {
     <Header />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />
+    <CookieConsent />
   </body>
 </html>
 

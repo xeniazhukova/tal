@@ -53,12 +53,30 @@ test('production nginx preserves redirects, security headers, and asset caching'
   const assertSecurityHeaders = (response: Response) => {
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(response.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
-    assert.equal(response.headers.get('x-frame-options'), 'DENY');
+    assert.equal(response.headers.get('x-frame-options'), null);
     assert.equal(response.headers.get('strict-transport-security'), 'max-age=31536000');
     const policy = response.headers.get('content-security-policy')?.split(';').map((directive) => directive.trim());
-    for (const directive of ["default-src 'self'", "script-src 'self'", "object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'"]) {
+    for (const directive of ["default-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'self'"]) {
       assert.ok(policy?.includes(directive), `Missing CSP directive: ${directive}`);
     }
+    const directives = new Map(policy?.map((directive) => {
+      const [name, ...sources] = directive.split(/\s+/);
+      return [name, sources];
+    }));
+    for (const name of ['script-src', 'img-src', 'connect-src', 'child-src', 'frame-src']) {
+      for (const source of ["'self'", 'https://mc.yandex.ru', 'https://mc.yandex.com', 'https://mc.webvisor.com', 'https://mc.webvisor.org']) {
+        assert.ok(directives.get(name)?.includes(source), `${name} must allow ${source}`);
+      }
+    }
+    assert.ok(directives.get('script-src')?.includes('https://yastatic.net'));
+    assert.ok(!directives.get('script-src')?.includes("'unsafe-inline'"));
+    assert.ok(!directives.get('script-src')?.includes("'unsafe-eval'"));
+    for (const source of ['wss://mc.yandex.ru', 'wss://mc.yandex.com', 'wss://mc.webvisor.com', 'wss://mc.webvisor.org']) {
+      assert.ok(directives.get('connect-src')?.includes(source));
+    }
+    for (const name of ['child-src', 'frame-src']) assert.ok(directives.get(name)?.includes('blob:'));
+    assert.ok(directives.get('frame-ancestors')?.includes('https://metrika.yandex.ru'));
+    assert.ok(directives.get('frame-ancestors')?.includes('https://metrica.yandex.ru'));
   };
   for (const path of paths) {
     const response = await fetch(`${base}/${path}?q=ring&min=3000`, {

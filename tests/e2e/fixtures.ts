@@ -7,7 +7,10 @@ export const products = catalogSchema.parse(JSON.parse(readFileSync(new URL('../
 export const ordered = [...products].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 
 export const test = base.extend<{ browserHealth: void }>({
-  browserHealth: [async ({ page }, use) => {
+  browserHealth: [async ({ page, context }, use) => {
+    // Keep automated visits out of the live analytics counter.
+    await context.route('https://mc.yandex.ru/metrika/tag.js?id=114962712', (route) => route.fulfill({ contentType: 'application/javascript', body: '' }));
+    await context.route('https://mc.yandex.ru/watch/114962712', (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>' }));
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('response', (response) => {

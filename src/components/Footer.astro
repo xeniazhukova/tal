@@ -6,7 +6,7 @@ import { categories } from '../config/categories';
   <div class="footer-brand"><a href="/" aria-label="Таль — главная">Таль.</a><a class="footer-email" href={`mailto:${site.emails.support}`}>{site.emails.support}</a></div>
   <nav class="footer-catalog" aria-label="Каталог"><h2>Украшения</h2><a href="/#collection">Все украшения</a>{categories.map((category) => <a href={`/${category.slug}/`}>{category.name}</a>)}</nav>
   <nav class="footer-information" aria-label="О бренде"><h2>Таль</h2><a href="/about/">О Таль</a><a href="/contacts/">Контакты</a><a href="/delivery/">Доставка</a><a href="/returns/">Обмен и возврат</a><a href="/care/">Рекомендации по уходу</a>{site.orderContact && <a href={site.orderContact}>Связаться с нами</a>}</nav>
-  <nav class="footer-legal" aria-label="Правовая информация"><a href="/oferta/">Информация о каталоге</a><a href="/cookie-policy/">Политика конфиденциальности</a></nav>
+  <nav class="footer-legal" aria-label="Правовая информация"><a href="/oferta/">Информация о каталоге</a><a href="/cookie-policy/">Политика конфиденциальности</a><button type="button" aria-haspopup="dialog" aria-controls="cookie-settings" aria-expanded="false" data-cookie-settings hidden>Настройки cookies</button></nav>
   <p class="copyright">© {new Date().getFullYear()} Таль</p>
 </footer>
 <style>
@@ -20,7 +20,9 @@ import { categories } from '../config/categories';
   nav a, .copyright { font: 400 0.875rem / 1.4 var(--font-mono); text-transform: uppercase; text-decoration: none; }
   nav a:hover { text-decoration: underline; }
   .footer-legal { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 0.75rem 2rem; }
-  .footer-legal a { font-size: 0.75rem; }
+  .footer-legal a, .footer-legal button { font-size: 0.75rem; }
+  .footer-legal button { padding: 0; border: 0; background: none; font-family: var(--font-mono); line-height: 1.4; text-align: left; text-transform: uppercase; }
+  .footer-legal button:hover { text-decoration: underline; }
   .copyright { grid-column: 1 / -1; font-size: 0.75rem; }
   @media (min-width: 750px) { .site-footer { grid-template-columns: 48% 26% 26%; gap: 3rem 0; padding-block: 3rem 1rem; } .footer-brand { grid-column: 1; } .footer-brand > a:first-child { font-size: 6rem; } }
 </style>
